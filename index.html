@@ -514,6 +514,30 @@
       text-align: center;
     }
     body.drawer-open { overflow: hidden; }
+    /* Store links live in the Cart drawer only; kept hidden on the main list as the data source. */
+    ul.checklist .item-links a.pill { display: none !important; }
+    .cart-item .store-links { margin-top: 8px; gap: 8px; }
+    .cart-item .store-links .store-links-label {
+      flex-basis: 100%;
+      font-size: 0.72rem;
+      font-weight: 600;
+      color: var(--muted);
+      text-transform: uppercase;
+      letter-spacing: 0.04em;
+      line-height: 1;
+    }
+    .cart-item .store-links a.pill {
+      min-height: 40px;
+      padding: 8px 14px;
+      font-size: 0.95rem;
+      font-weight: 700;
+      white-space: nowrap;
+    }
+    .cart-item .store-links a.pill-search {
+      color: var(--accent);
+      background: var(--accent-soft);
+      border: 1px solid #99f6e4;
+    }
     .item-links {
       display: flex;
       flex-wrap: wrap;
@@ -623,7 +647,7 @@
           <a class="pill pill-map" href="https://www.google.com/maps/search/?api=1&amp;query=Mercado+Ollin%2C+L%C3%A1zaro+C%C3%A1rdenas+205%2C+Zona+Rom%C3%A1ntica%2C+Puerto+Vallarta" target="_blank" rel="noopener">📍 Map</a>
         </li>
       </ul>
-      <p class="legend">Under each item: a teal <strong>View product</strong> pill opens that product's page online; a dashed pill opens the store's online search for that item; a blue pill with 📍 opens the supermarket's location in Google Maps. Online catalogs show what each chain carries nationally and don't guarantee stock at the Puerto Vallarta store. Tap a quantity to type a new amount, or use <strong>−</strong> / <strong>+</strong>. Tap <strong>🛒 Add to cart</strong> to collect items for the online order; quantities and cart stay saved in this browser.</p>
+      <p class="legend">Store links are in the <strong>🛒 Cart</strong>: add an item to the cart, then open the cart to tap that item's store (for example <strong>🛒 Walmart</strong> or <strong>🛒 Chedraui</strong>) or a blue <strong>📍</strong> pill to open the supermarket's location in Google Maps. Supermarket addresses and map pins are listed above. Online catalogs show what each chain carries nationally and don't guarantee stock at the Puerto Vallarta store. Tap a quantity to type a new amount, or use <strong>−</strong> / <strong>+</strong>. Tap <strong>🛒 Add to cart</strong> to collect items for the online order; quantities and cart stay saved in this browser.</p>
     </section>
 
     <section class="card">
@@ -728,7 +752,7 @@
       <button type="button" class="drawer-close" id="cartCloseBtn" aria-label="Close cart">✕</button>
     </div>
     <div class="drawer-body">
-      <p class="cart-note">Items stay saved in this browser's cart. To place your order online, tap any item's store link to add it to your Walmart, Chedraui, or Costco cart (stay signed in on the store's site so items stay in their cart).</p>
+      <p class="cart-note">Items stay saved in this browser's cart. To place your order online, tap the 🛒 store pill under each item to open it at that store and add it to that store's cart (stay signed in on the store's site so items stay in their cart).</p>
       <p class="cart-empty" id="cartEmpty">Your cart is empty. Tap “🛒 Add to cart” on any item in the list.</p>
       <ul class="cart-list" id="cartList"></ul>
     </div>
@@ -773,7 +797,8 @@
         row: li.querySelector('.qty-row'),
         def: input ? input.getAttribute('data-default') : '',
         cartBtn: li.querySelector('.cart-btn'),
-        links: Array.from(li.querySelectorAll('.item-links a.pill')).filter(a => !a.classList.contains('pill-store'))
+        links: Array.from(li.querySelectorAll('.item-links a.pill')).filter(a => !a.classList.contains('pill-store')),
+        mapLinks: Array.from(li.querySelectorAll('.item-links a.pill-store'))
       };
     });
     const byId = {};
@@ -930,6 +955,53 @@
       if (text != null) n.textContent = text;
       return n;
     }
+    /* Store links for the Cart drawer: label = icon + supermarket name only, one pill per store. */
+    const STORE_BY_HOST = [
+      [/walmart\.com\.mx$/, 'Walmart'],
+      [/chedraui\.com\.mx$/, 'Chedraui'],
+      [/costco\.com\.mx$/, 'Costco'],
+      [/soriana\.com$/, 'Soriana'],
+      [/heb\.com\.mx$/, 'H-E-B'],
+      [/lacomer\.com\.mx$/, 'La Comer']
+    ];
+    function onlineStoreName(a) {
+      let host = '';
+      try { host = new URL(a.getAttribute('href'), location.href).hostname.replace(/^www\./, ''); } catch (e) {}
+      for (const [re, name] of STORE_BY_HOST) if (re.test(host)) return name;
+      const t = a.textContent || '';
+      const m = /\(([^)]+)\)\s*$/.exec(t);
+      return m ? m[1].trim() : (host || 'Store');
+    }
+    function mapStoreName(a) {
+      let t = (a.textContent || '').replace(/^\s*📍\s*/, '').trim();
+      t = t.split('·')[0].trim();
+      t = t.replace(/^La Comer\s+(fish counter|bakery)$/i, 'La Comer');
+      return t || 'Map';
+    }
+    function drawerStoreLinks(it) {
+      const online = [], maps = [], seenOnline = {}, seenMap = {};
+      it.links.forEach(a => {
+        const store = onlineStoreName(a);
+        if (seenOnline[store]) return; // same store twice (e.g. two Walmart products): keep one
+        seenOnline[store] = true;
+        const c = a.cloneNode(true);
+        c.textContent = '🛒 ' + store;
+        c.setAttribute('aria-label', store + ': ' + (a.textContent || '').trim());
+        c.setAttribute('title', (a.textContent || '').trim());
+        online.push(c);
+      });
+      it.mapLinks.forEach(a => {
+        const store = mapStoreName(a);
+        if (seenMap[store]) return;
+        seenMap[store] = true;
+        const c = a.cloneNode(true);
+        c.textContent = '📍 ' + store;
+        c.setAttribute('aria-label', 'Map: ' + (a.textContent || '').replace(/^\s*📍\s*/, '').trim());
+        maps.push(c);
+      });
+      return { online, maps };
+    }
+
     function renderDrawer() {
       const list = document.getElementById('cartList');
       list.textContent = '';
@@ -969,12 +1041,11 @@
         row.appendChild(el('span', 'edited-badge', 'edited'));
         li.appendChild(row);
 
-        if (it.links.length) {
-          const links = el('div', 'item-links');
-          it.links.forEach(a => {
-            const c = a.cloneNode(true);
-            links.appendChild(c);
-          });
+        const storeLinks = drawerStoreLinks(it);
+        if (storeLinks.online.length || storeLinks.maps.length) {
+          const links = el('div', 'item-links store-links');
+          links.appendChild(el('span', 'store-links-label', 'Buy at'));
+          storeLinks.online.concat(storeLinks.maps).forEach(x => links.appendChild(x));
           li.appendChild(links);
         }
         list.appendChild(li);
