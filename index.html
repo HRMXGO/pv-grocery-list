@@ -2,6 +2,7 @@
 <html lang="en">
 <head>
   <meta charset="UTF-8" />
+  <link rel="icon" href="data:," />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
   <title>Puerto Vallarta Grocery List (Dec 27 – Jan 2)</title>
   <style>
@@ -272,8 +273,247 @@
       cursor: pointer;
       min-height: 28px;
     }
-    .item-name { font-weight: 500; display: block; }
-    .item-qty { color: var(--muted); font-size: 0.9rem; display: block; }
+    .item-name { font-size: 1rem; font-weight: 700; color: var(--text); display: block; }
+    .item-qty { font-size: 1rem; font-weight: 700; color: var(--text); display: block; }
+    /* Editable quantity row */
+    .qty-row {
+      display: flex;
+      align-items: center;
+      gap: 6px;
+      margin-top: 6px;
+      flex-wrap: wrap;
+    }
+    .qty-label {
+      font-size: 0.72rem;
+      font-weight: 600;
+      color: var(--muted);
+      text-transform: uppercase;
+      letter-spacing: 0.04em;
+      flex-basis: 100%;
+      line-height: 1;
+    }
+    .step-btn {
+      flex: 0 0 40px;
+      width: 40px;
+      min-height: 40px;
+      height: 40px;
+      padding: 0;
+      border-radius: 10px;
+      border: 1px solid #99f6e4;
+      background: var(--accent-soft);
+      color: var(--accent);
+      font-size: 1.35rem;
+      font-weight: 700;
+      line-height: 1;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+    }
+    .step-btn:active { background: #ccfbf1; }
+    .qty-input {
+      flex: 1 1 0;
+      min-width: 0;
+      width: 100%;
+      min-height: 40px;
+      padding: 6px 10px;
+      font-family: inherit;
+      font-size: 1rem;
+      font-weight: 700;
+      color: var(--text);
+      line-height: 1.3;
+      background: #fff;
+      border: 1.5px dashed #9ca3af;
+      border-radius: 10px;
+      -webkit-appearance: none;
+      appearance: none;
+    }
+    .qty-input:hover { border-color: var(--accent); }
+    .qty-input:focus {
+      outline: none;
+      border: 2px solid var(--accent);
+      border-style: solid;
+      box-shadow: 0 0 0 3px rgba(15, 118, 110, 0.18);
+      background: #fff;
+    }
+    .qty-row.is-edited .qty-input {
+      background: var(--accent-soft);
+      border-color: var(--accent);
+      border-style: solid;
+    }
+    .edited-badge {
+      display: none;
+      padding: 2px 8px;
+      border-radius: 999px;
+      background: var(--accent);
+      color: #fff;
+      font-size: 0.7rem;
+      font-weight: 700;
+      letter-spacing: 0.02em;
+      line-height: 1.4;
+    }
+    .qty-row.is-edited .edited-badge { display: inline-block; }
+    .cart-btn {
+      display: inline-flex;
+      align-items: center;
+      gap: 4px;
+      min-height: 36px;
+      padding: 6px 12px;
+      border-radius: 999px;
+      font-size: 0.82rem;
+      font-weight: 700;
+      line-height: 1.25;
+      color: var(--accent);
+      background: #fff;
+      border: 1.5px solid var(--accent);
+      white-space: nowrap;
+    }
+    .cart-btn:hover { background: var(--accent-soft); }
+    .cart-btn.in-cart {
+      background: var(--accent);
+      color: #fff;
+      border-color: var(--accent);
+    }
+    .cart-btn.in-cart:hover { background: #115e59; }
+    li.in-cart { background: linear-gradient(90deg, rgba(240,253,250,0.9), rgba(255,255,255,0)); }
+    .topbar .cart-open {
+      background: var(--accent);
+      color: #fff;
+      border-color: var(--accent);
+      font-weight: 700;
+      white-space: nowrap;
+    }
+    .topbar .cart-open:hover { background: #115e59; }
+    .actions { flex-wrap: wrap; justify-content: flex-end; }
+    h1 { min-width: 0; }
+    .shared-note {
+      display: none;
+      margin: 0 0 14px;
+      padding: 10px 12px;
+      border-radius: 10px;
+      background: var(--accent-soft);
+      border: 1px solid #99f6e4;
+      color: #115e59;
+      font-size: 0.9rem;
+      font-weight: 600;
+    }
+    .shared-note.show { display: block; }
+    /* Cart drawer */
+    .drawer-overlay {
+      position: fixed;
+      inset: 0;
+      background: rgba(17, 24, 39, 0.45);
+      z-index: 100;
+      opacity: 0;
+      visibility: hidden;
+      transition: opacity 0.2s ease, visibility 0.2s;
+    }
+    .drawer-overlay.open { opacity: 1; visibility: visible; }
+    .cart-drawer {
+      position: fixed;
+      top: 0;
+      right: 0;
+      bottom: 0;
+      width: min(440px, 100%);
+      max-width: 100%;
+      background: var(--bg);
+      z-index: 101;
+      display: flex;
+      flex-direction: column;
+      transform: translateX(105%);
+      transition: transform 0.22s ease;
+      box-shadow: -4px 0 24px rgba(0,0,0,0.18);
+    }
+    .cart-drawer.open { transform: translateX(0); }
+    .drawer-head {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      padding: 12px 14px;
+      border-bottom: 1px solid var(--border);
+      background: var(--card);
+    }
+    .drawer-head h2 {
+      margin: 0;
+      border: 0;
+      padding: 0;
+      font-size: 1.15rem;
+    }
+    .drawer-close {
+      min-width: 40px;
+      padding: 6px 10px;
+      font-size: 1.1rem;
+      line-height: 1;
+    }
+    .drawer-body {
+      flex: 1;
+      overflow-y: auto;
+      -webkit-overflow-scrolling: touch;
+      padding: 10px 12px 16px;
+    }
+    .cart-note {
+      margin: 0 0 10px;
+      padding: 8px 10px;
+      border-radius: 8px;
+      background: #fffbeb;
+      border: 1px solid #fde68a;
+      color: #78350f;
+      font-size: 0.8rem;
+      line-height: 1.4;
+    }
+    .cart-empty {
+      margin: 24px 0;
+      text-align: center;
+      color: var(--muted);
+      font-size: 0.95rem;
+    }
+    .cart-list { list-style: none; margin: 0; padding: 0; }
+    .cart-item {
+      background: var(--card);
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      padding: 10px;
+      margin-bottom: 8px;
+    }
+    .cart-item-head {
+      display: flex;
+      align-items: flex-start;
+      justify-content: space-between;
+      gap: 8px;
+    }
+    .cart-item-name { font-size: 1rem; font-weight: 700; color: var(--text); min-width: 0; overflow-wrap: anywhere; }
+    .cart-item-cat { display: block; font-size: 0.72rem; font-weight: 600; color: var(--muted); text-transform: uppercase; letter-spacing: 0.03em; }
+    .remove-btn {
+      min-height: 36px;
+      padding: 4px 10px;
+      font-size: 0.8rem;
+      color: #b91c1c;
+      border-color: #fecaca;
+      background: #fff;
+      flex-shrink: 0;
+    }
+    .remove-btn:hover { background: #fef2f2; }
+    .cart-item .item-links { margin-top: 8px; }
+    .drawer-foot {
+      border-top: 1px solid var(--border);
+      background: var(--card);
+      padding: 10px 12px calc(10px + env(safe-area-inset-bottom, 0px));
+      display: flex;
+      flex-wrap: wrap;
+      gap: 8px;
+    }
+    .drawer-foot button { flex: 1 1 40%; min-height: 42px; font-weight: 600; }
+    .drawer-foot .danger { color: #b91c1c; border-color: #fecaca; }
+    .drawer-status {
+      flex-basis: 100%;
+      margin: 0;
+      min-height: 1.2em;
+      font-size: 0.82rem;
+      color: var(--accent);
+      font-weight: 600;
+      text-align: center;
+    }
+    body.drawer-open { overflow: hidden; }
     .item-links {
       display: flex;
       flex-wrap: wrap;
@@ -281,11 +521,12 @@
       margin-top: 6px;
     }
     li.checked .item-name,
-    li.checked .item-qty {
+    li.checked .item-qty,
+    li.checked .qty-input {
       text-decoration: line-through;
       color: #9ca3af;
     }
-    li.checked .item-links { opacity: 0.55; }
+    li.checked .item-links, li.checked .qty-row { opacity: 0.55; }
     @media (min-width: 600px) {
       body { padding: 0 16px 48px; }
       .topbar { margin: 0 -16px 20px; padding: 12px 16px 10px; }
@@ -298,6 +539,9 @@
       .topbar { position: static; }
       .actions, .progress-row { display: none; }
       .card { box-shadow: none; break-inside: avoid; }
+      .step-btn, .edited-badge, .cart-btn, .drawer-overlay, .cart-drawer, .shared-note, .qty-label { display: none !important; }
+      .qty-row.is-edited .edited-badge { display: none !important; }
+      .qty-input { border: none; background: transparent; padding: 0; min-height: 0; font-size: 1rem; font-weight: 700; }
       .pill { border-color: #ccc; }
       a.pill::after { content: ""; }
     }
@@ -309,8 +553,9 @@
       <div class="topbar-row">
         <h1>Puerto Vallarta Grocery List</h1>
         <div class="actions">
-          <button type="button" onclick="resetChecks()">Reset checks</button>
-          <button type="button" class="primary" onclick="window.print()">Print</button>
+          <button type="button" class="cart-open" id="cartOpenBtn" aria-haspopup="dialog" aria-controls="cartDrawer">🛒 Cart (<span id="cartCount">0</span>)</button>
+          <button type="button" onclick="resetAll()">Reset</button>
+          <button type="button" onclick="window.print()">Print</button>
         </div>
       </div>
       <div class="progress-row" aria-live="polite">
@@ -321,6 +566,7 @@
   </div>
 
   <div class="container">
+    <p class="shared-note" id="sharedNote" role="status"></p>
     <div class="intro">
       <p class="subtitle">Dec 27, 2026 – Jan 2, 2027 · Breakfasts, lunches &amp; snacks</p>
       <span class="organic-badge">Prefer organic wherever available</span>
@@ -377,107 +623,164 @@
           <a class="pill pill-map" href="https://www.google.com/maps/search/?api=1&amp;query=Mercado+Ollin%2C+L%C3%A1zaro+C%C3%A1rdenas+205%2C+Zona+Rom%C3%A1ntica%2C+Puerto+Vallarta" target="_blank" rel="noopener">📍 Map</a>
         </li>
       </ul>
-      <p class="legend">Under each item: a teal <strong>View product</strong> pill opens that product's page online; a dashed pill opens the store's online search for that item; a blue pill with 📍 opens the supermarket's location in Google Maps. Online catalogs show what each chain carries nationally and don't guarantee stock at the Puerto Vallarta store.</p>
+      <p class="legend">Under each item: a teal <strong>View product</strong> pill opens that product's page online; a dashed pill opens the store's online search for that item; a blue pill with 📍 opens the supermarket's location in Google Maps. Online catalogs show what each chain carries nationally and don't guarantee stock at the Puerto Vallarta store. Tap a quantity to type a new amount, or use <strong>−</strong> / <strong>+</strong>. Tap <strong>🛒 Add to cart</strong> to collect items for the online order; quantities and cart stay saved in this browser.</p>
     </section>
 
     <section class="card">
       <h2>Produce</h2>
       <ul class="checklist">
-        <li><label class="check-hit"><input type="checkbox" id="p1" aria-label="Avocados"></label><div class="item-body"><label class="item-main" for="p1"><span class="item-name">Avocados</span><span class="item-qty">24–26 (at 3 stages of ripeness)</span></label><div class="item-links"><a class="pill pill-product" href="https://www.walmart.com.mx/ip/Aguacate-Hass-Organico-Marketside-En-Malla-800-G/00750179160928" target="_blank" rel="noopener">🛒 View product · Marketside organic (Walmart)</a><a class="pill pill-product" href="https://www.chedraui.com.mx/aguacate-campo-vivo-organico-450-g-3334612/p" target="_blank" rel="noopener">🛒 View product · Campo Vivo organic (Chedraui)</a><a class="pill pill-store" href="https://www.google.com/maps/search/?api=1&amp;query=La+Comer+Vallarta+Fluvial%2C+Av.+Fluvial+Vallarta+63%2C+Las+Gaviotas%2C+Puerto+Vallarta" target="_blank" rel="noopener">📍 La Comer</a><a class="pill pill-store" href="https://www.google.com/maps/search/?api=1&amp;query=Walmart%2C+Blvd.+Francisco+Medina+Ascencio+2900%2C+Puerto+Vallarta" target="_blank" rel="noopener">📍 Walmart</a></div></div></li>
-        <li><label class="check-hit"><input type="checkbox" id="p2" aria-label="Limes"></label><div class="item-body"><label class="item-main" for="p2"><span class="item-name">Limes</span><span class="item-qty">80–90 (~3–3.5 kg / ~7–8 lb)</span></label><div class="item-links"><a class="pill pill-search" href="https://www.walmart.com.mx/search?q=limon" target="_blank" rel="noopener">🔎 Search “limón” at Walmart</a><a class="pill pill-store" href="https://www.google.com/maps/search/?api=1&amp;query=La+Comer+Vallarta+Fluvial%2C+Av.+Fluvial+Vallarta+63%2C+Las+Gaviotas%2C+Puerto+Vallarta" target="_blank" rel="noopener">📍 La Comer</a><a class="pill pill-store" href="https://www.google.com/maps/search/?api=1&amp;query=Organic+Select%2C+Aquiles+Serd%C3%A1n+522%2C+Zona+Rom%C3%A1ntica%2C+Puerto+Vallarta" target="_blank" rel="noopener">📍 Organic Select</a></div></div></li>
-        <li><label class="check-hit"><input type="checkbox" id="p3" aria-label="Roma or vine tomatoes"></label><div class="item-body"><label class="item-main" for="p3"><span class="item-name">Roma or vine tomatoes</span><span class="item-qty">4.5–5 kg (~10–11 lb)</span></label><div class="item-links"><a class="pill pill-search" href="https://www.walmart.com.mx/search?q=jitomate+organico" target="_blank" rel="noopener">🔎 Search “jitomate orgánico” at Walmart</a><a class="pill pill-store" href="https://www.google.com/maps/search/?api=1&amp;query=La+Comer+Vallarta+Fluvial%2C+Av.+Fluvial+Vallarta+63%2C+Las+Gaviotas%2C+Puerto+Vallarta" target="_blank" rel="noopener">📍 La Comer · Mr. Lucky organic</a></div></div></li>
-        <li><label class="check-hit"><input type="checkbox" id="p4" aria-label="Cucumbers"></label><div class="item-body"><label class="item-main" for="p4"><span class="item-name">Cucumbers</span><span class="item-qty">18</span></label><div class="item-links"><a class="pill pill-product" href="https://www.chedraui.com.mx/mini-pepino-persa-campo-vivo-organico-400g-3575638/p" target="_blank" rel="noopener">🛒 View product · Campo Vivo organic mini cucumber (Chedraui)</a><a class="pill pill-store" href="https://www.google.com/maps/search/?api=1&amp;query=La+Comer+Vallarta+Fluvial%2C+Av.+Fluvial+Vallarta+63%2C+Las+Gaviotas%2C+Puerto+Vallarta" target="_blank" rel="noopener">📍 La Comer</a><a class="pill pill-store" href="https://www.google.com/maps/search/?api=1&amp;query=Chedraui%2C+Blvd.+Francisco+Medina+Ascencio+2735%2C+Puerto+Vallarta" target="_blank" rel="noopener">📍 Chedraui</a></div></div></li>
-        <li><label class="check-hit"><input type="checkbox" id="p5" aria-label="Red onions"></label><div class="item-body"><label class="item-main" for="p5"><span class="item-name">Red onions</span><span class="item-qty">1 kg (~2.2 lb)</span></label><div class="item-links"><a class="pill pill-product" href="https://www.walmart.com.mx/ip/Cebolla-Morada-Organica-Campo-Vivo-700-g/00750223617345" target="_blank" rel="noopener">🛒 View product · Campo Vivo organic (Walmart)</a><a class="pill pill-store" href="https://www.google.com/maps/search/?api=1&amp;query=La+Comer+Vallarta+Fluvial%2C+Av.+Fluvial+Vallarta+63%2C+Las+Gaviotas%2C+Puerto+Vallarta" target="_blank" rel="noopener">📍 La Comer</a><a class="pill pill-store" href="https://www.google.com/maps/search/?api=1&amp;query=Walmart%2C+Blvd.+Francisco+Medina+Ascencio+2900%2C+Puerto+Vallarta" target="_blank" rel="noopener">📍 Walmart</a></div></div></li>
-        <li><label class="check-hit"><input type="checkbox" id="p6" aria-label="White onions"></label><div class="item-body"><label class="item-main" for="p6"><span class="item-name">White onions</span><span class="item-qty">1.5 kg (~3.3 lb)</span></label><div class="item-links"><a class="pill pill-product" href="https://www.walmart.com.mx/ip/cebolla-organica-marketside-700-g/00750179161462" target="_blank" rel="noopener">🛒 View product · Marketside organic (Walmart)</a><a class="pill pill-store" href="https://www.google.com/maps/search/?api=1&amp;query=Walmart%2C+Blvd.+Francisco+Medina+Ascencio+2900%2C+Puerto+Vallarta" target="_blank" rel="noopener">📍 Walmart</a><a class="pill pill-store" href="https://www.google.com/maps/search/?api=1&amp;query=La+Comer+Vallarta+Fluvial%2C+Av.+Fluvial+Vallarta+63%2C+Las+Gaviotas%2C+Puerto+Vallarta" target="_blank" rel="noopener">📍 La Comer</a></div></div></li>
-        <li><label class="check-hit"><input type="checkbox" id="p7" aria-label="Cilantro"></label><div class="item-body"><label class="item-main" for="p7"><span class="item-name">Cilantro</span><span class="item-qty">6–7 bunches</span></label><div class="item-links"><a class="pill pill-search" href="https://www.walmart.com.mx/search?q=cilantro" target="_blank" rel="noopener">🔎 Search “cilantro” at Walmart</a><a class="pill pill-store" href="https://www.google.com/maps/search/?api=1&amp;query=La+Comer+Vallarta+Fluvial%2C+Av.+Fluvial+Vallarta+63%2C+Las+Gaviotas%2C+Puerto+Vallarta" target="_blank" rel="noopener">📍 La Comer · Campo Vivo organic</a></div></div></li>
-        <li><label class="check-hit"><input type="checkbox" id="p8" aria-label="Serrano chilies"></label><div class="item-body"><label class="item-main" for="p8"><span class="item-name">Serrano chilies</span><span class="item-qty">250–300 g (~20–25 chilies)</span></label><div class="item-links"><a class="pill pill-search" href="https://www.walmart.com.mx/search?q=chile+serrano" target="_blank" rel="noopener">🔎 Search “chile serrano” at Walmart</a><a class="pill pill-store" href="https://www.google.com/maps/search/?api=1&amp;query=La+Comer+Vallarta+Fluvial%2C+Av.+Fluvial+Vallarta+63%2C+Las+Gaviotas%2C+Puerto+Vallarta" target="_blank" rel="noopener">📍 La Comer</a><a class="pill pill-store" href="https://www.google.com/maps/search/?api=1&amp;query=Organic+Select%2C+Aquiles+Serd%C3%A1n+522%2C+Zona+Rom%C3%A1ntica%2C+Puerto+Vallarta" target="_blank" rel="noopener">📍 Organic Select</a></div></div></li>
-        <li><label class="check-hit"><input type="checkbox" id="p9" aria-label="Romaine lettuce"></label><div class="item-body"><label class="item-main" for="p9"><span class="item-name">Romaine lettuce</span><span class="item-qty">3 heads</span></label><div class="item-links"><a class="pill pill-search" href="https://www.walmart.com.mx/search?q=lechuga+organica" target="_blank" rel="noopener">🔎 Search “lechuga orgánica” at Walmart</a><a class="pill pill-store" href="https://www.google.com/maps/search/?api=1&amp;query=La+Comer+Vallarta+Fluvial%2C+Av.+Fluvial+Vallarta+63%2C+Las+Gaviotas%2C+Puerto+Vallarta" target="_blank" rel="noopener">📍 La Comer · Mr. Lucky / Campo Vivo organic</a></div></div></li>
-        <li><label class="check-hit"><input type="checkbox" id="p10" aria-label="Carrots"></label><div class="item-body"><label class="item-main" for="p10"><span class="item-name">Carrots</span><span class="item-qty">2.5–3 kg (~5.5–6.5 lb)</span></label><div class="item-links"><a class="pill pill-product" href="https://www.walmart.com.mx/ip/zanahoria-organica-campo-vivo-450-g/00750223617032" target="_blank" rel="noopener">🛒 View product · Campo Vivo organic (Walmart)</a><a class="pill pill-store" href="https://www.google.com/maps/search/?api=1&amp;query=La+Comer+Vallarta+Fluvial%2C+Av.+Fluvial+Vallarta+63%2C+Las+Gaviotas%2C+Puerto+Vallarta" target="_blank" rel="noopener">📍 La Comer</a><a class="pill pill-store" href="https://www.google.com/maps/search/?api=1&amp;query=Walmart%2C+Blvd.+Francisco+Medina+Ascencio+2900%2C+Puerto+Vallarta" target="_blank" rel="noopener">📍 Walmart</a></div></div></li>
-        <li><label class="check-hit"><input type="checkbox" id="p11" aria-label="Sugar snap peas"></label><div class="item-body"><label class="item-main" for="p11"><span class="item-name">Sugar snap peas</span><span class="item-qty">1–1.2 kg (~2.2–2.6 lb)</span></label><div class="item-links"><a class="pill pill-search" href="https://www.walmart.com.mx/search?q=chicharo" target="_blank" rel="noopener">🔎 Search “chícharo” at Walmart</a><a class="pill pill-store" href="https://www.google.com/maps/search/?api=1&amp;query=Organic+Select%2C+Aquiles+Serd%C3%A1n+522%2C+Zona+Rom%C3%A1ntica%2C+Puerto+Vallarta" target="_blank" rel="noopener">📍 Organic Select</a><a class="pill pill-store" href="https://www.google.com/maps/search/?api=1&amp;query=La+Comer+Vallarta+Fluvial%2C+Av.+Fluvial+Vallarta+63%2C+Las+Gaviotas%2C+Puerto+Vallarta" target="_blank" rel="noopener">📍 La Comer</a></div></div></li>
-        <li><label class="check-hit"><input type="checkbox" id="p12" aria-label="Broccoli"></label><div class="item-body"><label class="item-main" for="p12"><span class="item-name">Broccoli</span><span class="item-qty">800 g–1 kg (2 heads)</span></label><div class="item-links"><a class="pill pill-search" href="https://www.walmart.com.mx/search?q=brocoli" target="_blank" rel="noopener">🔎 Search “brócoli” at Walmart</a><a class="pill pill-store" href="https://www.google.com/maps/search/?api=1&amp;query=La+Comer+Vallarta+Fluvial%2C+Av.+Fluvial+Vallarta+63%2C+Las+Gaviotas%2C+Puerto+Vallarta" target="_blank" rel="noopener">📍 La Comer</a><a class="pill pill-store" href="https://www.google.com/maps/search/?api=1&amp;query=Organic+Select%2C+Aquiles+Serd%C3%A1n+522%2C+Zona+Rom%C3%A1ntica%2C+Puerto+Vallarta" target="_blank" rel="noopener">📍 Organic Select</a></div></div></li>
-        <li><label class="check-hit"><input type="checkbox" id="p13" aria-label="Green cabbage"></label><div class="item-body"><label class="item-main" for="p13"><span class="item-name">Green cabbage</span><span class="item-qty">1 medium head (~1 kg)</span></label><div class="item-links"><a class="pill pill-search" href="https://www.walmart.com.mx/search?q=repollo" target="_blank" rel="noopener">🔎 Search “repollo” at Walmart</a><a class="pill pill-store" href="https://www.google.com/maps/search/?api=1&amp;query=La+Comer+Vallarta+Fluvial%2C+Av.+Fluvial+Vallarta+63%2C+Las+Gaviotas%2C+Puerto+Vallarta" target="_blank" rel="noopener">📍 La Comer</a><a class="pill pill-store" href="https://www.google.com/maps/search/?api=1&amp;query=Mercado+Ollin%2C+L%C3%A1zaro+C%C3%A1rdenas+205%2C+Zona+Rom%C3%A1ntica%2C+Puerto+Vallarta" target="_blank" rel="noopener">📍 Mercado Ollin</a></div></div></li>
-        <li><label class="check-hit"><input type="checkbox" id="p14" aria-label="Pineapples"></label><div class="item-body"><label class="item-main" for="p14"><span class="item-name">Pineapples</span><span class="item-qty">3–4</span></label><div class="item-links"><a class="pill pill-search" href="https://www.walmart.com.mx/search?q=pina" target="_blank" rel="noopener">🔎 Search “piña” at Walmart</a><a class="pill pill-store" href="https://www.google.com/maps/search/?api=1&amp;query=La+Comer+Vallarta+Fluvial%2C+Av.+Fluvial+Vallarta+63%2C+Las+Gaviotas%2C+Puerto+Vallarta" target="_blank" rel="noopener">📍 La Comer</a><a class="pill pill-store" href="https://www.google.com/maps/search/?api=1&amp;query=Mercado+Ollin%2C+L%C3%A1zaro+C%C3%A1rdenas+205%2C+Zona+Rom%C3%A1ntica%2C+Puerto+Vallarta" target="_blank" rel="noopener">📍 Mercado Ollin</a></div></div></li>
-        <li><label class="check-hit"><input type="checkbox" id="p15" aria-label="Papayas"></label><div class="item-body"><label class="item-main" for="p15"><span class="item-name">Papayas</span><span class="item-qty">3–4</span></label><div class="item-links"><a class="pill pill-search" href="https://www.walmart.com.mx/search?q=papaya" target="_blank" rel="noopener">🔎 Search “papaya” at Walmart</a><a class="pill pill-store" href="https://www.google.com/maps/search/?api=1&amp;query=La+Comer+Vallarta+Fluvial%2C+Av.+Fluvial+Vallarta+63%2C+Las+Gaviotas%2C+Puerto+Vallarta" target="_blank" rel="noopener">📍 La Comer</a><a class="pill pill-store" href="https://www.google.com/maps/search/?api=1&amp;query=Mercado+Ollin%2C+L%C3%A1zaro+C%C3%A1rdenas+205%2C+Zona+Rom%C3%A1ntica%2C+Puerto+Vallarta" target="_blank" rel="noopener">📍 Mercado Ollin</a></div></div></li>
-        <li><label class="check-hit"><input type="checkbox" id="p16" aria-label="Watermelons"></label><div class="item-body"><label class="item-main" for="p16"><span class="item-name">Watermelons</span><span class="item-qty">2 medium</span></label><div class="item-links"><a class="pill pill-search" href="https://www.walmart.com.mx/search?q=sandia" target="_blank" rel="noopener">🔎 Search “sandía” at Walmart</a><a class="pill pill-store" href="https://www.google.com/maps/search/?api=1&amp;query=La+Comer+Vallarta+Fluvial%2C+Av.+Fluvial+Vallarta+63%2C+Las+Gaviotas%2C+Puerto+Vallarta" target="_blank" rel="noopener">📍 La Comer</a><a class="pill pill-store" href="https://www.google.com/maps/search/?api=1&amp;query=Costco+Puerto+Vallarta%2C+Av.+Fluvial+Vallarta+134%2C+Puerto+Vallarta" target="_blank" rel="noopener">📍 Costco</a></div></div></li>
-        <li><label class="check-hit"><input type="checkbox" id="p17" aria-label="Strawberries"></label><div class="item-body"><label class="item-main" for="p17"><span class="item-name">Strawberries</span><span class="item-qty">4–4.5 kg (~9–10 1-lb clamshells)</span></label><div class="item-links"><a class="pill pill-search" href="https://www.walmart.com.mx/search?q=fresa" target="_blank" rel="noopener">🔎 Search “fresa” at Walmart</a><a class="pill pill-store" href="https://www.google.com/maps/search/?api=1&amp;query=La+Comer+Vallarta+Fluvial%2C+Av.+Fluvial+Vallarta+63%2C+Las+Gaviotas%2C+Puerto+Vallarta" target="_blank" rel="noopener">📍 La Comer</a><a class="pill pill-store" href="https://www.google.com/maps/search/?api=1&amp;query=Organic+Select%2C+Aquiles+Serd%C3%A1n+522%2C+Zona+Rom%C3%A1ntica%2C+Puerto+Vallarta" target="_blank" rel="noopener">📍 Organic Select</a></div></div></li>
-        <li><label class="check-hit"><input type="checkbox" id="p18" aria-label="Raspberries"></label><div class="item-body"><label class="item-main" for="p18"><span class="item-name">Raspberries</span><span class="item-qty">1.4–1.7 kg (8–10 6-oz clamshells)</span></label><div class="item-links"><a class="pill pill-product" href="https://www.walmart.com.mx/ip/frambuesa-organica-170-g/00750643560171" target="_blank" rel="noopener">🛒 View product · Organic raspberries 170 g (Walmart)</a><a class="pill pill-store" href="https://www.google.com/maps/search/?api=1&amp;query=La+Comer+Vallarta+Fluvial%2C+Av.+Fluvial+Vallarta+63%2C+Las+Gaviotas%2C+Puerto+Vallarta" target="_blank" rel="noopener">📍 La Comer · Campo Vivo organic</a></div></div></li>
-        <li><label class="check-hit"><input type="checkbox" id="p19" aria-label="Bananas"></label><div class="item-body"><label class="item-main" for="p19"><span class="item-name">Bananas</span><span class="item-qty">24–30</span></label><div class="item-links"><a class="pill pill-product" href="https://www.walmart.com.mx/ip/penca-de-platano-organico-marketside-por-kilo/00000000004853" target="_blank" rel="noopener">🛒 View product · Marketside organic (Walmart)</a><a class="pill pill-store" href="https://www.google.com/maps/search/?api=1&amp;query=La+Comer+Vallarta+Fluvial%2C+Av.+Fluvial+Vallarta+63%2C+Las+Gaviotas%2C+Puerto+Vallarta" target="_blank" rel="noopener">📍 La Comer</a><a class="pill pill-store" href="https://www.google.com/maps/search/?api=1&amp;query=Walmart%2C+Blvd.+Francisco+Medina+Ascencio+2900%2C+Puerto+Vallarta" target="_blank" rel="noopener">📍 Walmart</a></div></div></li>
+        <li><label class="check-hit"><input type="checkbox" id="p1" aria-label="Avocados"></label><div class="item-body"><label class="item-main" for="p1"><span class="item-name">Avocados</span></label><div class="qty-row" data-id="p1"><span class="qty-label">Quantity</span><button type="button" class="step-btn qty-minus" data-id="p1" aria-label="Decrease quantity of Avocados">−</button><input type="text" class="qty-input" id="qty-p1" data-id="p1" value="24–26 (at 3 stages of ripeness)" data-default="24–26 (at 3 stages of ripeness)" aria-label="Quantity of Avocados" autocomplete="off" enterkeyhint="done"><button type="button" class="step-btn qty-plus" data-id="p1" aria-label="Increase quantity of Avocados">+</button><span class="edited-badge" aria-label="Quantity edited">edited</span></div><div class="item-links"><button type="button" class="cart-btn" data-id="p1" aria-pressed="false">🛒 Add to cart</button><a class="pill pill-product" href="https://www.walmart.com.mx/ip/Aguacate-Hass-Organico-Marketside-En-Malla-800-G/00750179160928" target="_blank" rel="noopener">🛒 View product · Marketside organic (Walmart)</a><a class="pill pill-product" href="https://www.chedraui.com.mx/aguacate-campo-vivo-organico-450-g-3334612/p" target="_blank" rel="noopener">🛒 View product · Campo Vivo organic (Chedraui)</a><a class="pill pill-store" href="https://www.google.com/maps/search/?api=1&amp;query=La+Comer+Vallarta+Fluvial%2C+Av.+Fluvial+Vallarta+63%2C+Las+Gaviotas%2C+Puerto+Vallarta" target="_blank" rel="noopener">📍 La Comer</a><a class="pill pill-store" href="https://www.google.com/maps/search/?api=1&amp;query=Walmart%2C+Blvd.+Francisco+Medina+Ascencio+2900%2C+Puerto+Vallarta" target="_blank" rel="noopener">📍 Walmart</a></div></div></li>
+        <li><label class="check-hit"><input type="checkbox" id="p2" aria-label="Limes"></label><div class="item-body"><label class="item-main" for="p2"><span class="item-name">Limes</span></label><div class="qty-row" data-id="p2"><span class="qty-label">Quantity</span><button type="button" class="step-btn qty-minus" data-id="p2" aria-label="Decrease quantity of Limes">−</button><input type="text" class="qty-input" id="qty-p2" data-id="p2" value="80–90 (~3–3.5 kg / ~7–8 lb)" data-default="80–90 (~3–3.5 kg / ~7–8 lb)" aria-label="Quantity of Limes" autocomplete="off" enterkeyhint="done"><button type="button" class="step-btn qty-plus" data-id="p2" aria-label="Increase quantity of Limes">+</button><span class="edited-badge" aria-label="Quantity edited">edited</span></div><div class="item-links"><button type="button" class="cart-btn" data-id="p2" aria-pressed="false">🛒 Add to cart</button><a class="pill pill-search" href="https://www.walmart.com.mx/search?q=limon" target="_blank" rel="noopener">🔎 Search “limón” at Walmart</a><a class="pill pill-store" href="https://www.google.com/maps/search/?api=1&amp;query=La+Comer+Vallarta+Fluvial%2C+Av.+Fluvial+Vallarta+63%2C+Las+Gaviotas%2C+Puerto+Vallarta" target="_blank" rel="noopener">📍 La Comer</a><a class="pill pill-store" href="https://www.google.com/maps/search/?api=1&amp;query=Organic+Select%2C+Aquiles+Serd%C3%A1n+522%2C+Zona+Rom%C3%A1ntica%2C+Puerto+Vallarta" target="_blank" rel="noopener">📍 Organic Select</a></div></div></li>
+        <li><label class="check-hit"><input type="checkbox" id="p3" aria-label="Roma or vine tomatoes"></label><div class="item-body"><label class="item-main" for="p3"><span class="item-name">Roma or vine tomatoes</span></label><div class="qty-row" data-id="p3"><span class="qty-label">Quantity</span><button type="button" class="step-btn qty-minus" data-id="p3" aria-label="Decrease quantity of Roma or vine tomatoes">−</button><input type="text" class="qty-input" id="qty-p3" data-id="p3" value="4.5–5 kg (~10–11 lb)" data-default="4.5–5 kg (~10–11 lb)" aria-label="Quantity of Roma or vine tomatoes" autocomplete="off" enterkeyhint="done"><button type="button" class="step-btn qty-plus" data-id="p3" aria-label="Increase quantity of Roma or vine tomatoes">+</button><span class="edited-badge" aria-label="Quantity edited">edited</span></div><div class="item-links"><button type="button" class="cart-btn" data-id="p3" aria-pressed="false">🛒 Add to cart</button><a class="pill pill-search" href="https://www.walmart.com.mx/search?q=jitomate+organico" target="_blank" rel="noopener">🔎 Search “jitomate orgánico” at Walmart</a><a class="pill pill-store" href="https://www.google.com/maps/search/?api=1&amp;query=La+Comer+Vallarta+Fluvial%2C+Av.+Fluvial+Vallarta+63%2C+Las+Gaviotas%2C+Puerto+Vallarta" target="_blank" rel="noopener">📍 La Comer · Mr. Lucky organic</a></div></div></li>
+        <li><label class="check-hit"><input type="checkbox" id="p4" aria-label="Cucumbers"></label><div class="item-body"><label class="item-main" for="p4"><span class="item-name">Cucumbers</span></label><div class="qty-row" data-id="p4"><span class="qty-label">Quantity</span><button type="button" class="step-btn qty-minus" data-id="p4" aria-label="Decrease quantity of Cucumbers">−</button><input type="text" class="qty-input" id="qty-p4" data-id="p4" value="18" data-default="18" aria-label="Quantity of Cucumbers" autocomplete="off" enterkeyhint="done"><button type="button" class="step-btn qty-plus" data-id="p4" aria-label="Increase quantity of Cucumbers">+</button><span class="edited-badge" aria-label="Quantity edited">edited</span></div><div class="item-links"><button type="button" class="cart-btn" data-id="p4" aria-pressed="false">🛒 Add to cart</button><a class="pill pill-product" href="https://www.chedraui.com.mx/mini-pepino-persa-campo-vivo-organico-400g-3575638/p" target="_blank" rel="noopener">🛒 View product · Campo Vivo organic mini cucumber (Chedraui)</a><a class="pill pill-store" href="https://www.google.com/maps/search/?api=1&amp;query=La+Comer+Vallarta+Fluvial%2C+Av.+Fluvial+Vallarta+63%2C+Las+Gaviotas%2C+Puerto+Vallarta" target="_blank" rel="noopener">📍 La Comer</a><a class="pill pill-store" href="https://www.google.com/maps/search/?api=1&amp;query=Chedraui%2C+Blvd.+Francisco+Medina+Ascencio+2735%2C+Puerto+Vallarta" target="_blank" rel="noopener">📍 Chedraui</a></div></div></li>
+        <li><label class="check-hit"><input type="checkbox" id="p5" aria-label="Red onions"></label><div class="item-body"><label class="item-main" for="p5"><span class="item-name">Red onions</span></label><div class="qty-row" data-id="p5"><span class="qty-label">Quantity</span><button type="button" class="step-btn qty-minus" data-id="p5" aria-label="Decrease quantity of Red onions">−</button><input type="text" class="qty-input" id="qty-p5" data-id="p5" value="1 kg (~2.2 lb)" data-default="1 kg (~2.2 lb)" aria-label="Quantity of Red onions" autocomplete="off" enterkeyhint="done"><button type="button" class="step-btn qty-plus" data-id="p5" aria-label="Increase quantity of Red onions">+</button><span class="edited-badge" aria-label="Quantity edited">edited</span></div><div class="item-links"><button type="button" class="cart-btn" data-id="p5" aria-pressed="false">🛒 Add to cart</button><a class="pill pill-product" href="https://www.walmart.com.mx/ip/Cebolla-Morada-Organica-Campo-Vivo-700-g/00750223617345" target="_blank" rel="noopener">🛒 View product · Campo Vivo organic (Walmart)</a><a class="pill pill-store" href="https://www.google.com/maps/search/?api=1&amp;query=La+Comer+Vallarta+Fluvial%2C+Av.+Fluvial+Vallarta+63%2C+Las+Gaviotas%2C+Puerto+Vallarta" target="_blank" rel="noopener">📍 La Comer</a><a class="pill pill-store" href="https://www.google.com/maps/search/?api=1&amp;query=Walmart%2C+Blvd.+Francisco+Medina+Ascencio+2900%2C+Puerto+Vallarta" target="_blank" rel="noopener">📍 Walmart</a></div></div></li>
+        <li><label class="check-hit"><input type="checkbox" id="p6" aria-label="White onions"></label><div class="item-body"><label class="item-main" for="p6"><span class="item-name">White onions</span></label><div class="qty-row" data-id="p6"><span class="qty-label">Quantity</span><button type="button" class="step-btn qty-minus" data-id="p6" aria-label="Decrease quantity of White onions">−</button><input type="text" class="qty-input" id="qty-p6" data-id="p6" value="1.5 kg (~3.3 lb)" data-default="1.5 kg (~3.3 lb)" aria-label="Quantity of White onions" autocomplete="off" enterkeyhint="done"><button type="button" class="step-btn qty-plus" data-id="p6" aria-label="Increase quantity of White onions">+</button><span class="edited-badge" aria-label="Quantity edited">edited</span></div><div class="item-links"><button type="button" class="cart-btn" data-id="p6" aria-pressed="false">🛒 Add to cart</button><a class="pill pill-product" href="https://www.walmart.com.mx/ip/cebolla-organica-marketside-700-g/00750179161462" target="_blank" rel="noopener">🛒 View product · Marketside organic (Walmart)</a><a class="pill pill-store" href="https://www.google.com/maps/search/?api=1&amp;query=Walmart%2C+Blvd.+Francisco+Medina+Ascencio+2900%2C+Puerto+Vallarta" target="_blank" rel="noopener">📍 Walmart</a><a class="pill pill-store" href="https://www.google.com/maps/search/?api=1&amp;query=La+Comer+Vallarta+Fluvial%2C+Av.+Fluvial+Vallarta+63%2C+Las+Gaviotas%2C+Puerto+Vallarta" target="_blank" rel="noopener">📍 La Comer</a></div></div></li>
+        <li><label class="check-hit"><input type="checkbox" id="p7" aria-label="Cilantro"></label><div class="item-body"><label class="item-main" for="p7"><span class="item-name">Cilantro</span></label><div class="qty-row" data-id="p7"><span class="qty-label">Quantity</span><button type="button" class="step-btn qty-minus" data-id="p7" aria-label="Decrease quantity of Cilantro">−</button><input type="text" class="qty-input" id="qty-p7" data-id="p7" value="6–7 bunches" data-default="6–7 bunches" aria-label="Quantity of Cilantro" autocomplete="off" enterkeyhint="done"><button type="button" class="step-btn qty-plus" data-id="p7" aria-label="Increase quantity of Cilantro">+</button><span class="edited-badge" aria-label="Quantity edited">edited</span></div><div class="item-links"><button type="button" class="cart-btn" data-id="p7" aria-pressed="false">🛒 Add to cart</button><a class="pill pill-search" href="https://www.walmart.com.mx/search?q=cilantro" target="_blank" rel="noopener">🔎 Search “cilantro” at Walmart</a><a class="pill pill-store" href="https://www.google.com/maps/search/?api=1&amp;query=La+Comer+Vallarta+Fluvial%2C+Av.+Fluvial+Vallarta+63%2C+Las+Gaviotas%2C+Puerto+Vallarta" target="_blank" rel="noopener">📍 La Comer · Campo Vivo organic</a></div></div></li>
+        <li><label class="check-hit"><input type="checkbox" id="p8" aria-label="Serrano chilies"></label><div class="item-body"><label class="item-main" for="p8"><span class="item-name">Serrano chilies</span></label><div class="qty-row" data-id="p8"><span class="qty-label">Quantity</span><button type="button" class="step-btn qty-minus" data-id="p8" aria-label="Decrease quantity of Serrano chilies">−</button><input type="text" class="qty-input" id="qty-p8" data-id="p8" value="250–300 g (~20–25 chilies)" data-default="250–300 g (~20–25 chilies)" aria-label="Quantity of Serrano chilies" autocomplete="off" enterkeyhint="done"><button type="button" class="step-btn qty-plus" data-id="p8" aria-label="Increase quantity of Serrano chilies">+</button><span class="edited-badge" aria-label="Quantity edited">edited</span></div><div class="item-links"><button type="button" class="cart-btn" data-id="p8" aria-pressed="false">🛒 Add to cart</button><a class="pill pill-search" href="https://www.walmart.com.mx/search?q=chile+serrano" target="_blank" rel="noopener">🔎 Search “chile serrano” at Walmart</a><a class="pill pill-store" href="https://www.google.com/maps/search/?api=1&amp;query=La+Comer+Vallarta+Fluvial%2C+Av.+Fluvial+Vallarta+63%2C+Las+Gaviotas%2C+Puerto+Vallarta" target="_blank" rel="noopener">📍 La Comer</a><a class="pill pill-store" href="https://www.google.com/maps/search/?api=1&amp;query=Organic+Select%2C+Aquiles+Serd%C3%A1n+522%2C+Zona+Rom%C3%A1ntica%2C+Puerto+Vallarta" target="_blank" rel="noopener">📍 Organic Select</a></div></div></li>
+        <li><label class="check-hit"><input type="checkbox" id="p9" aria-label="Romaine lettuce"></label><div class="item-body"><label class="item-main" for="p9"><span class="item-name">Romaine lettuce</span></label><div class="qty-row" data-id="p9"><span class="qty-label">Quantity</span><button type="button" class="step-btn qty-minus" data-id="p9" aria-label="Decrease quantity of Romaine lettuce">−</button><input type="text" class="qty-input" id="qty-p9" data-id="p9" value="3 heads" data-default="3 heads" aria-label="Quantity of Romaine lettuce" autocomplete="off" enterkeyhint="done"><button type="button" class="step-btn qty-plus" data-id="p9" aria-label="Increase quantity of Romaine lettuce">+</button><span class="edited-badge" aria-label="Quantity edited">edited</span></div><div class="item-links"><button type="button" class="cart-btn" data-id="p9" aria-pressed="false">🛒 Add to cart</button><a class="pill pill-search" href="https://www.walmart.com.mx/search?q=lechuga+organica" target="_blank" rel="noopener">🔎 Search “lechuga orgánica” at Walmart</a><a class="pill pill-store" href="https://www.google.com/maps/search/?api=1&amp;query=La+Comer+Vallarta+Fluvial%2C+Av.+Fluvial+Vallarta+63%2C+Las+Gaviotas%2C+Puerto+Vallarta" target="_blank" rel="noopener">📍 La Comer · Mr. Lucky / Campo Vivo organic</a></div></div></li>
+        <li><label class="check-hit"><input type="checkbox" id="p10" aria-label="Carrots"></label><div class="item-body"><label class="item-main" for="p10"><span class="item-name">Carrots</span></label><div class="qty-row" data-id="p10"><span class="qty-label">Quantity</span><button type="button" class="step-btn qty-minus" data-id="p10" aria-label="Decrease quantity of Carrots">−</button><input type="text" class="qty-input" id="qty-p10" data-id="p10" value="2.5–3 kg (~5.5–6.5 lb)" data-default="2.5–3 kg (~5.5–6.5 lb)" aria-label="Quantity of Carrots" autocomplete="off" enterkeyhint="done"><button type="button" class="step-btn qty-plus" data-id="p10" aria-label="Increase quantity of Carrots">+</button><span class="edited-badge" aria-label="Quantity edited">edited</span></div><div class="item-links"><button type="button" class="cart-btn" data-id="p10" aria-pressed="false">🛒 Add to cart</button><a class="pill pill-product" href="https://www.walmart.com.mx/ip/zanahoria-organica-campo-vivo-450-g/00750223617032" target="_blank" rel="noopener">🛒 View product · Campo Vivo organic (Walmart)</a><a class="pill pill-store" href="https://www.google.com/maps/search/?api=1&amp;query=La+Comer+Vallarta+Fluvial%2C+Av.+Fluvial+Vallarta+63%2C+Las+Gaviotas%2C+Puerto+Vallarta" target="_blank" rel="noopener">📍 La Comer</a><a class="pill pill-store" href="https://www.google.com/maps/search/?api=1&amp;query=Walmart%2C+Blvd.+Francisco+Medina+Ascencio+2900%2C+Puerto+Vallarta" target="_blank" rel="noopener">📍 Walmart</a></div></div></li>
+        <li><label class="check-hit"><input type="checkbox" id="p11" aria-label="Sugar snap peas"></label><div class="item-body"><label class="item-main" for="p11"><span class="item-name">Sugar snap peas</span></label><div class="qty-row" data-id="p11"><span class="qty-label">Quantity</span><button type="button" class="step-btn qty-minus" data-id="p11" aria-label="Decrease quantity of Sugar snap peas">−</button><input type="text" class="qty-input" id="qty-p11" data-id="p11" value="1–1.2 kg (~2.2–2.6 lb)" data-default="1–1.2 kg (~2.2–2.6 lb)" aria-label="Quantity of Sugar snap peas" autocomplete="off" enterkeyhint="done"><button type="button" class="step-btn qty-plus" data-id="p11" aria-label="Increase quantity of Sugar snap peas">+</button><span class="edited-badge" aria-label="Quantity edited">edited</span></div><div class="item-links"><button type="button" class="cart-btn" data-id="p11" aria-pressed="false">🛒 Add to cart</button><a class="pill pill-search" href="https://www.walmart.com.mx/search?q=chicharo" target="_blank" rel="noopener">🔎 Search “chícharo” at Walmart</a><a class="pill pill-store" href="https://www.google.com/maps/search/?api=1&amp;query=Organic+Select%2C+Aquiles+Serd%C3%A1n+522%2C+Zona+Rom%C3%A1ntica%2C+Puerto+Vallarta" target="_blank" rel="noopener">📍 Organic Select</a><a class="pill pill-store" href="https://www.google.com/maps/search/?api=1&amp;query=La+Comer+Vallarta+Fluvial%2C+Av.+Fluvial+Vallarta+63%2C+Las+Gaviotas%2C+Puerto+Vallarta" target="_blank" rel="noopener">📍 La Comer</a></div></div></li>
+        <li><label class="check-hit"><input type="checkbox" id="p12" aria-label="Broccoli"></label><div class="item-body"><label class="item-main" for="p12"><span class="item-name">Broccoli</span></label><div class="qty-row" data-id="p12"><span class="qty-label">Quantity</span><button type="button" class="step-btn qty-minus" data-id="p12" aria-label="Decrease quantity of Broccoli">−</button><input type="text" class="qty-input" id="qty-p12" data-id="p12" value="800 g–1 kg (2 heads)" data-default="800 g–1 kg (2 heads)" aria-label="Quantity of Broccoli" autocomplete="off" enterkeyhint="done"><button type="button" class="step-btn qty-plus" data-id="p12" aria-label="Increase quantity of Broccoli">+</button><span class="edited-badge" aria-label="Quantity edited">edited</span></div><div class="item-links"><button type="button" class="cart-btn" data-id="p12" aria-pressed="false">🛒 Add to cart</button><a class="pill pill-search" href="https://www.walmart.com.mx/search?q=brocoli" target="_blank" rel="noopener">🔎 Search “brócoli” at Walmart</a><a class="pill pill-store" href="https://www.google.com/maps/search/?api=1&amp;query=La+Comer+Vallarta+Fluvial%2C+Av.+Fluvial+Vallarta+63%2C+Las+Gaviotas%2C+Puerto+Vallarta" target="_blank" rel="noopener">📍 La Comer</a><a class="pill pill-store" href="https://www.google.com/maps/search/?api=1&amp;query=Organic+Select%2C+Aquiles+Serd%C3%A1n+522%2C+Zona+Rom%C3%A1ntica%2C+Puerto+Vallarta" target="_blank" rel="noopener">📍 Organic Select</a></div></div></li>
+        <li><label class="check-hit"><input type="checkbox" id="p13" aria-label="Green cabbage"></label><div class="item-body"><label class="item-main" for="p13"><span class="item-name">Green cabbage</span></label><div class="qty-row" data-id="p13"><span class="qty-label">Quantity</span><button type="button" class="step-btn qty-minus" data-id="p13" aria-label="Decrease quantity of Green cabbage">−</button><input type="text" class="qty-input" id="qty-p13" data-id="p13" value="1 medium head (~1 kg)" data-default="1 medium head (~1 kg)" aria-label="Quantity of Green cabbage" autocomplete="off" enterkeyhint="done"><button type="button" class="step-btn qty-plus" data-id="p13" aria-label="Increase quantity of Green cabbage">+</button><span class="edited-badge" aria-label="Quantity edited">edited</span></div><div class="item-links"><button type="button" class="cart-btn" data-id="p13" aria-pressed="false">🛒 Add to cart</button><a class="pill pill-search" href="https://www.walmart.com.mx/search?q=repollo" target="_blank" rel="noopener">🔎 Search “repollo” at Walmart</a><a class="pill pill-store" href="https://www.google.com/maps/search/?api=1&amp;query=La+Comer+Vallarta+Fluvial%2C+Av.+Fluvial+Vallarta+63%2C+Las+Gaviotas%2C+Puerto+Vallarta" target="_blank" rel="noopener">📍 La Comer</a><a class="pill pill-store" href="https://www.google.com/maps/search/?api=1&amp;query=Mercado+Ollin%2C+L%C3%A1zaro+C%C3%A1rdenas+205%2C+Zona+Rom%C3%A1ntica%2C+Puerto+Vallarta" target="_blank" rel="noopener">📍 Mercado Ollin</a></div></div></li>
+        <li><label class="check-hit"><input type="checkbox" id="p14" aria-label="Pineapples"></label><div class="item-body"><label class="item-main" for="p14"><span class="item-name">Pineapples</span></label><div class="qty-row" data-id="p14"><span class="qty-label">Quantity</span><button type="button" class="step-btn qty-minus" data-id="p14" aria-label="Decrease quantity of Pineapples">−</button><input type="text" class="qty-input" id="qty-p14" data-id="p14" value="3–4" data-default="3–4" aria-label="Quantity of Pineapples" autocomplete="off" enterkeyhint="done"><button type="button" class="step-btn qty-plus" data-id="p14" aria-label="Increase quantity of Pineapples">+</button><span class="edited-badge" aria-label="Quantity edited">edited</span></div><div class="item-links"><button type="button" class="cart-btn" data-id="p14" aria-pressed="false">🛒 Add to cart</button><a class="pill pill-search" href="https://www.walmart.com.mx/search?q=pina" target="_blank" rel="noopener">🔎 Search “piña” at Walmart</a><a class="pill pill-store" href="https://www.google.com/maps/search/?api=1&amp;query=La+Comer+Vallarta+Fluvial%2C+Av.+Fluvial+Vallarta+63%2C+Las+Gaviotas%2C+Puerto+Vallarta" target="_blank" rel="noopener">📍 La Comer</a><a class="pill pill-store" href="https://www.google.com/maps/search/?api=1&amp;query=Mercado+Ollin%2C+L%C3%A1zaro+C%C3%A1rdenas+205%2C+Zona+Rom%C3%A1ntica%2C+Puerto+Vallarta" target="_blank" rel="noopener">📍 Mercado Ollin</a></div></div></li>
+        <li><label class="check-hit"><input type="checkbox" id="p15" aria-label="Papayas"></label><div class="item-body"><label class="item-main" for="p15"><span class="item-name">Papayas</span></label><div class="qty-row" data-id="p15"><span class="qty-label">Quantity</span><button type="button" class="step-btn qty-minus" data-id="p15" aria-label="Decrease quantity of Papayas">−</button><input type="text" class="qty-input" id="qty-p15" data-id="p15" value="3–4" data-default="3–4" aria-label="Quantity of Papayas" autocomplete="off" enterkeyhint="done"><button type="button" class="step-btn qty-plus" data-id="p15" aria-label="Increase quantity of Papayas">+</button><span class="edited-badge" aria-label="Quantity edited">edited</span></div><div class="item-links"><button type="button" class="cart-btn" data-id="p15" aria-pressed="false">🛒 Add to cart</button><a class="pill pill-search" href="https://www.walmart.com.mx/search?q=papaya" target="_blank" rel="noopener">🔎 Search “papaya” at Walmart</a><a class="pill pill-store" href="https://www.google.com/maps/search/?api=1&amp;query=La+Comer+Vallarta+Fluvial%2C+Av.+Fluvial+Vallarta+63%2C+Las+Gaviotas%2C+Puerto+Vallarta" target="_blank" rel="noopener">📍 La Comer</a><a class="pill pill-store" href="https://www.google.com/maps/search/?api=1&amp;query=Mercado+Ollin%2C+L%C3%A1zaro+C%C3%A1rdenas+205%2C+Zona+Rom%C3%A1ntica%2C+Puerto+Vallarta" target="_blank" rel="noopener">📍 Mercado Ollin</a></div></div></li>
+        <li><label class="check-hit"><input type="checkbox" id="p16" aria-label="Watermelons"></label><div class="item-body"><label class="item-main" for="p16"><span class="item-name">Watermelons</span></label><div class="qty-row" data-id="p16"><span class="qty-label">Quantity</span><button type="button" class="step-btn qty-minus" data-id="p16" aria-label="Decrease quantity of Watermelons">−</button><input type="text" class="qty-input" id="qty-p16" data-id="p16" value="2 medium" data-default="2 medium" aria-label="Quantity of Watermelons" autocomplete="off" enterkeyhint="done"><button type="button" class="step-btn qty-plus" data-id="p16" aria-label="Increase quantity of Watermelons">+</button><span class="edited-badge" aria-label="Quantity edited">edited</span></div><div class="item-links"><button type="button" class="cart-btn" data-id="p16" aria-pressed="false">🛒 Add to cart</button><a class="pill pill-search" href="https://www.walmart.com.mx/search?q=sandia" target="_blank" rel="noopener">🔎 Search “sandía” at Walmart</a><a class="pill pill-store" href="https://www.google.com/maps/search/?api=1&amp;query=La+Comer+Vallarta+Fluvial%2C+Av.+Fluvial+Vallarta+63%2C+Las+Gaviotas%2C+Puerto+Vallarta" target="_blank" rel="noopener">📍 La Comer</a><a class="pill pill-store" href="https://www.google.com/maps/search/?api=1&amp;query=Costco+Puerto+Vallarta%2C+Av.+Fluvial+Vallarta+134%2C+Puerto+Vallarta" target="_blank" rel="noopener">📍 Costco</a></div></div></li>
+        <li><label class="check-hit"><input type="checkbox" id="p17" aria-label="Strawberries"></label><div class="item-body"><label class="item-main" for="p17"><span class="item-name">Strawberries</span></label><div class="qty-row" data-id="p17"><span class="qty-label">Quantity</span><button type="button" class="step-btn qty-minus" data-id="p17" aria-label="Decrease quantity of Strawberries">−</button><input type="text" class="qty-input" id="qty-p17" data-id="p17" value="4–4.5 kg (~9–10 1-lb clamshells)" data-default="4–4.5 kg (~9–10 1-lb clamshells)" aria-label="Quantity of Strawberries" autocomplete="off" enterkeyhint="done"><button type="button" class="step-btn qty-plus" data-id="p17" aria-label="Increase quantity of Strawberries">+</button><span class="edited-badge" aria-label="Quantity edited">edited</span></div><div class="item-links"><button type="button" class="cart-btn" data-id="p17" aria-pressed="false">🛒 Add to cart</button><a class="pill pill-search" href="https://www.walmart.com.mx/search?q=fresa" target="_blank" rel="noopener">🔎 Search “fresa” at Walmart</a><a class="pill pill-store" href="https://www.google.com/maps/search/?api=1&amp;query=La+Comer+Vallarta+Fluvial%2C+Av.+Fluvial+Vallarta+63%2C+Las+Gaviotas%2C+Puerto+Vallarta" target="_blank" rel="noopener">📍 La Comer</a><a class="pill pill-store" href="https://www.google.com/maps/search/?api=1&amp;query=Organic+Select%2C+Aquiles+Serd%C3%A1n+522%2C+Zona+Rom%C3%A1ntica%2C+Puerto+Vallarta" target="_blank" rel="noopener">📍 Organic Select</a></div></div></li>
+        <li><label class="check-hit"><input type="checkbox" id="p18" aria-label="Raspberries"></label><div class="item-body"><label class="item-main" for="p18"><span class="item-name">Raspberries</span></label><div class="qty-row" data-id="p18"><span class="qty-label">Quantity</span><button type="button" class="step-btn qty-minus" data-id="p18" aria-label="Decrease quantity of Raspberries">−</button><input type="text" class="qty-input" id="qty-p18" data-id="p18" value="1.4–1.7 kg (8–10 6-oz clamshells)" data-default="1.4–1.7 kg (8–10 6-oz clamshells)" aria-label="Quantity of Raspberries" autocomplete="off" enterkeyhint="done"><button type="button" class="step-btn qty-plus" data-id="p18" aria-label="Increase quantity of Raspberries">+</button><span class="edited-badge" aria-label="Quantity edited">edited</span></div><div class="item-links"><button type="button" class="cart-btn" data-id="p18" aria-pressed="false">🛒 Add to cart</button><a class="pill pill-product" href="https://www.walmart.com.mx/ip/frambuesa-organica-170-g/00750643560171" target="_blank" rel="noopener">🛒 View product · Organic raspberries 170 g (Walmart)</a><a class="pill pill-store" href="https://www.google.com/maps/search/?api=1&amp;query=La+Comer+Vallarta+Fluvial%2C+Av.+Fluvial+Vallarta+63%2C+Las+Gaviotas%2C+Puerto+Vallarta" target="_blank" rel="noopener">📍 La Comer · Campo Vivo organic</a></div></div></li>
+        <li><label class="check-hit"><input type="checkbox" id="p19" aria-label="Bananas"></label><div class="item-body"><label class="item-main" for="p19"><span class="item-name">Bananas</span></label><div class="qty-row" data-id="p19"><span class="qty-label">Quantity</span><button type="button" class="step-btn qty-minus" data-id="p19" aria-label="Decrease quantity of Bananas">−</button><input type="text" class="qty-input" id="qty-p19" data-id="p19" value="24–30" data-default="24–30" aria-label="Quantity of Bananas" autocomplete="off" enterkeyhint="done"><button type="button" class="step-btn qty-plus" data-id="p19" aria-label="Increase quantity of Bananas">+</button><span class="edited-badge" aria-label="Quantity edited">edited</span></div><div class="item-links"><button type="button" class="cart-btn" data-id="p19" aria-pressed="false">🛒 Add to cart</button><a class="pill pill-product" href="https://www.walmart.com.mx/ip/penca-de-platano-organico-marketside-por-kilo/00000000004853" target="_blank" rel="noopener">🛒 View product · Marketside organic (Walmart)</a><a class="pill pill-store" href="https://www.google.com/maps/search/?api=1&amp;query=La+Comer+Vallarta+Fluvial%2C+Av.+Fluvial+Vallarta+63%2C+Las+Gaviotas%2C+Puerto+Vallarta" target="_blank" rel="noopener">📍 La Comer</a><a class="pill pill-store" href="https://www.google.com/maps/search/?api=1&amp;query=Walmart%2C+Blvd.+Francisco+Medina+Ascencio+2900%2C+Puerto+Vallarta" target="_blank" rel="noopener">📍 Walmart</a></div></div></li>
       </ul>
     </section>
 
     <section class="card">
       <h2>Meat, Poultry &amp; Seafood</h2>
       <ul class="checklist">
-        <li><label class="check-hit"><input type="checkbox" id="m1" aria-label="Chicken breast"></label><div class="item-body"><label class="item-main" for="m1"><span class="item-name">Chicken breast</span><span class="item-qty">2.2 kg (~5 lb; or 700 g / ~1.5 lb if making pork pozole)</span></label><div class="item-links"><a class="pill pill-product" href="https://www.walmart.com.mx/ip/milanesa-de-pechuga-de-pollo-organica-fresca-aires-de-campo-peso-aprox-por-paquete-900-g/00020116100000" target="_blank" rel="noopener">🛒 View product · Aires de Campo organic cutlets (Walmart)</a><a class="pill pill-store" href="https://www.google.com/maps/search/?api=1&amp;query=La+Comer+Vallarta+Fluvial%2C+Av.+Fluvial+Vallarta+63%2C+Las+Gaviotas%2C+Puerto+Vallarta" target="_blank" rel="noopener">📍 La Comer</a><a class="pill pill-store" href="https://www.google.com/maps/search/?api=1&amp;query=Walmart%2C+Blvd.+Francisco+Medina+Ascencio+2900%2C+Puerto+Vallarta" target="_blank" rel="noopener">📍 Walmart</a></div></div></li>
-        <li><label class="check-hit"><input type="checkbox" id="m2" aria-label="Beef"></label><div class="item-body"><label class="item-main" for="m2"><span class="item-name">Beef (steak / flank / carne asada)</span><span class="item-qty">3.2–3.8 kg (~7–8.5 lb)</span></label><div class="item-links"><a class="pill pill-search" href="https://www.costco.com.mx/search?text=carne%20organica" target="_blank" rel="noopener">🔎 Search “carne orgánica” at Costco</a><a class="pill pill-store" href="https://www.google.com/maps/search/?api=1&amp;query=Costco+Puerto+Vallarta%2C+Av.+Fluvial+Vallarta+134%2C+Puerto+Vallarta" target="_blank" rel="noopener">📍 Costco</a><a class="pill pill-store" href="https://www.google.com/maps/search/?api=1&amp;query=La+Comer+Vallarta+Fluvial%2C+Av.+Fluvial+Vallarta+63%2C+Las+Gaviotas%2C+Puerto+Vallarta" target="_blank" rel="noopener">📍 La Comer</a></div></div></li>
-        <li><label class="check-hit"><input type="checkbox" id="m3" aria-label="Pork"></label><div class="item-body"><label class="item-main" for="m3"><span class="item-name">Pork (for carnitas or pozole)</span><span class="item-qty">1.5–2 kg (~3.3–4.5 lb)</span></label><div class="item-links"><a class="pill pill-search" href="https://www.walmart.com.mx/search?q=carne+de+cerdo" target="_blank" rel="noopener">🔎 Search “carne de cerdo” at Walmart</a><a class="pill pill-store" href="https://www.google.com/maps/search/?api=1&amp;query=La+Comer+Vallarta+Fluvial%2C+Av.+Fluvial+Vallarta+63%2C+Las+Gaviotas%2C+Puerto+Vallarta" target="_blank" rel="noopener">📍 La Comer</a><a class="pill pill-store" href="https://www.google.com/maps/search/?api=1&amp;query=Costco+Puerto+Vallarta%2C+Av.+Fluvial+Vallarta+134%2C+Puerto+Vallarta" target="_blank" rel="noopener">📍 Costco</a></div></div></li>
-        <li><label class="check-hit"><input type="checkbox" id="m4" aria-label="Sliced ham"></label><div class="item-body"><label class="item-main" for="m4"><span class="item-name">Sliced ham</span><span class="item-qty">500 g (~1.1 lb; 900 g / ~2 lb if also making tortas on Dec 28)</span></label><div class="item-links"><a class="pill pill-search" href="https://www.walmart.com.mx/search?q=jamon+de+pavo" target="_blank" rel="noopener">🔎 Search “jamón de pavo” at Walmart</a><a class="pill pill-store" href="https://www.google.com/maps/search/?api=1&amp;query=La+Comer+Vallarta+Fluvial%2C+Av.+Fluvial+Vallarta+63%2C+Las+Gaviotas%2C+Puerto+Vallarta" target="_blank" rel="noopener">📍 La Comer</a><a class="pill pill-store" href="https://www.google.com/maps/search/?api=1&amp;query=Costco+Puerto+Vallarta%2C+Av.+Fluvial+Vallarta+134%2C+Puerto+Vallarta" target="_blank" rel="noopener">📍 Costco</a></div></div></li>
-        <li><label class="check-hit"><input type="checkbox" id="m5" aria-label="Fresh red snapper"></label><div class="item-body"><label class="item-main" for="m5"><span class="item-name">Fresh red snapper (huachinango)</span><span class="item-qty">2.4–2.6 kg (~5.3–5.7 lb)</span></label><div class="item-links"><a class="pill pill-search" href="https://www.walmart.com.mx/search?q=huachinango" target="_blank" rel="noopener">🐟 Fresh local · search “huachinango” at Walmart</a><a class="pill pill-store" href="https://www.google.com/maps/search/?api=1&amp;query=La+Comer+Vallarta+Fluvial%2C+Av.+Fluvial+Vallarta+63%2C+Las+Gaviotas%2C+Puerto+Vallarta" target="_blank" rel="noopener">📍 La Comer fish counter</a><a class="pill pill-store" href="https://www.google.com/maps/search/?api=1&amp;query=pescaderia+Zona+Romantica+Puerto+Vallarta" target="_blank" rel="noopener">📍 Local fish market</a></div></div></li>
-        <li><label class="check-hit"><input type="checkbox" id="m6" aria-label="Fresh white fish for ceviche"></label><div class="item-body"><label class="item-main" for="m6"><span class="item-name">Fresh white fish for ceviche</span><span class="item-qty">1.4 kg (~3 lb; 400 g / ~1 lb if making tortas on Dec 28)</span></label><div class="item-links"><a class="pill pill-search" href="https://www.walmart.com.mx/search?q=pescado" target="_blank" rel="noopener">🐟 Fresh local · search “pescado” at Walmart</a><a class="pill pill-store" href="https://www.google.com/maps/search/?api=1&amp;query=La+Comer+Vallarta+Fluvial%2C+Av.+Fluvial+Vallarta+63%2C+Las+Gaviotas%2C+Puerto+Vallarta" target="_blank" rel="noopener">📍 La Comer fish counter</a><a class="pill pill-store" href="https://www.google.com/maps/search/?api=1&amp;query=pescaderia+Zona+Romantica+Puerto+Vallarta" target="_blank" rel="noopener">📍 Local fish market</a></div></div></li>
+        <li><label class="check-hit"><input type="checkbox" id="m1" aria-label="Chicken breast"></label><div class="item-body"><label class="item-main" for="m1"><span class="item-name">Chicken breast</span></label><div class="qty-row" data-id="m1"><span class="qty-label">Quantity</span><button type="button" class="step-btn qty-minus" data-id="m1" aria-label="Decrease quantity of Chicken breast">−</button><input type="text" class="qty-input" id="qty-m1" data-id="m1" value="2.2 kg (~5 lb; or 700 g / ~1.5 lb if making pork pozole)" data-default="2.2 kg (~5 lb; or 700 g / ~1.5 lb if making pork pozole)" aria-label="Quantity of Chicken breast" autocomplete="off" enterkeyhint="done"><button type="button" class="step-btn qty-plus" data-id="m1" aria-label="Increase quantity of Chicken breast">+</button><span class="edited-badge" aria-label="Quantity edited">edited</span></div><div class="item-links"><button type="button" class="cart-btn" data-id="m1" aria-pressed="false">🛒 Add to cart</button><a class="pill pill-product" href="https://www.walmart.com.mx/ip/milanesa-de-pechuga-de-pollo-organica-fresca-aires-de-campo-peso-aprox-por-paquete-900-g/00020116100000" target="_blank" rel="noopener">🛒 View product · Aires de Campo organic cutlets (Walmart)</a><a class="pill pill-store" href="https://www.google.com/maps/search/?api=1&amp;query=La+Comer+Vallarta+Fluvial%2C+Av.+Fluvial+Vallarta+63%2C+Las+Gaviotas%2C+Puerto+Vallarta" target="_blank" rel="noopener">📍 La Comer</a><a class="pill pill-store" href="https://www.google.com/maps/search/?api=1&amp;query=Walmart%2C+Blvd.+Francisco+Medina+Ascencio+2900%2C+Puerto+Vallarta" target="_blank" rel="noopener">📍 Walmart</a></div></div></li>
+        <li><label class="check-hit"><input type="checkbox" id="m2" aria-label="Beef"></label><div class="item-body"><label class="item-main" for="m2"><span class="item-name">Beef (steak / flank / carne asada)</span></label><div class="qty-row" data-id="m2"><span class="qty-label">Quantity</span><button type="button" class="step-btn qty-minus" data-id="m2" aria-label="Decrease quantity of Beef">−</button><input type="text" class="qty-input" id="qty-m2" data-id="m2" value="3.2–3.8 kg (~7–8.5 lb)" data-default="3.2–3.8 kg (~7–8.5 lb)" aria-label="Quantity of Beef" autocomplete="off" enterkeyhint="done"><button type="button" class="step-btn qty-plus" data-id="m2" aria-label="Increase quantity of Beef">+</button><span class="edited-badge" aria-label="Quantity edited">edited</span></div><div class="item-links"><button type="button" class="cart-btn" data-id="m2" aria-pressed="false">🛒 Add to cart</button><a class="pill pill-search" href="https://www.costco.com.mx/search?text=carne%20organica" target="_blank" rel="noopener">🔎 Search “carne orgánica” at Costco</a><a class="pill pill-store" href="https://www.google.com/maps/search/?api=1&amp;query=Costco+Puerto+Vallarta%2C+Av.+Fluvial+Vallarta+134%2C+Puerto+Vallarta" target="_blank" rel="noopener">📍 Costco</a><a class="pill pill-store" href="https://www.google.com/maps/search/?api=1&amp;query=La+Comer+Vallarta+Fluvial%2C+Av.+Fluvial+Vallarta+63%2C+Las+Gaviotas%2C+Puerto+Vallarta" target="_blank" rel="noopener">📍 La Comer</a></div></div></li>
+        <li><label class="check-hit"><input type="checkbox" id="m3" aria-label="Pork"></label><div class="item-body"><label class="item-main" for="m3"><span class="item-name">Pork (for carnitas or pozole)</span></label><div class="qty-row" data-id="m3"><span class="qty-label">Quantity</span><button type="button" class="step-btn qty-minus" data-id="m3" aria-label="Decrease quantity of Pork">−</button><input type="text" class="qty-input" id="qty-m3" data-id="m3" value="1.5–2 kg (~3.3–4.5 lb)" data-default="1.5–2 kg (~3.3–4.5 lb)" aria-label="Quantity of Pork" autocomplete="off" enterkeyhint="done"><button type="button" class="step-btn qty-plus" data-id="m3" aria-label="Increase quantity of Pork">+</button><span class="edited-badge" aria-label="Quantity edited">edited</span></div><div class="item-links"><button type="button" class="cart-btn" data-id="m3" aria-pressed="false">🛒 Add to cart</button><a class="pill pill-search" href="https://www.walmart.com.mx/search?q=carne+de+cerdo" target="_blank" rel="noopener">🔎 Search “carne de cerdo” at Walmart</a><a class="pill pill-store" href="https://www.google.com/maps/search/?api=1&amp;query=La+Comer+Vallarta+Fluvial%2C+Av.+Fluvial+Vallarta+63%2C+Las+Gaviotas%2C+Puerto+Vallarta" target="_blank" rel="noopener">📍 La Comer</a><a class="pill pill-store" href="https://www.google.com/maps/search/?api=1&amp;query=Costco+Puerto+Vallarta%2C+Av.+Fluvial+Vallarta+134%2C+Puerto+Vallarta" target="_blank" rel="noopener">📍 Costco</a></div></div></li>
+        <li><label class="check-hit"><input type="checkbox" id="m4" aria-label="Sliced ham"></label><div class="item-body"><label class="item-main" for="m4"><span class="item-name">Sliced ham</span></label><div class="qty-row" data-id="m4"><span class="qty-label">Quantity</span><button type="button" class="step-btn qty-minus" data-id="m4" aria-label="Decrease quantity of Sliced ham">−</button><input type="text" class="qty-input" id="qty-m4" data-id="m4" value="500 g (~1.1 lb; 900 g / ~2 lb if also making tortas on Dec 28)" data-default="500 g (~1.1 lb; 900 g / ~2 lb if also making tortas on Dec 28)" aria-label="Quantity of Sliced ham" autocomplete="off" enterkeyhint="done"><button type="button" class="step-btn qty-plus" data-id="m4" aria-label="Increase quantity of Sliced ham">+</button><span class="edited-badge" aria-label="Quantity edited">edited</span></div><div class="item-links"><button type="button" class="cart-btn" data-id="m4" aria-pressed="false">🛒 Add to cart</button><a class="pill pill-search" href="https://www.walmart.com.mx/search?q=jamon+de+pavo" target="_blank" rel="noopener">🔎 Search “jamón de pavo” at Walmart</a><a class="pill pill-store" href="https://www.google.com/maps/search/?api=1&amp;query=La+Comer+Vallarta+Fluvial%2C+Av.+Fluvial+Vallarta+63%2C+Las+Gaviotas%2C+Puerto+Vallarta" target="_blank" rel="noopener">📍 La Comer</a><a class="pill pill-store" href="https://www.google.com/maps/search/?api=1&amp;query=Costco+Puerto+Vallarta%2C+Av.+Fluvial+Vallarta+134%2C+Puerto+Vallarta" target="_blank" rel="noopener">📍 Costco</a></div></div></li>
+        <li><label class="check-hit"><input type="checkbox" id="m5" aria-label="Fresh red snapper"></label><div class="item-body"><label class="item-main" for="m5"><span class="item-name">Fresh red snapper (huachinango)</span></label><div class="qty-row" data-id="m5"><span class="qty-label">Quantity</span><button type="button" class="step-btn qty-minus" data-id="m5" aria-label="Decrease quantity of Fresh red snapper">−</button><input type="text" class="qty-input" id="qty-m5" data-id="m5" value="2.4–2.6 kg (~5.3–5.7 lb)" data-default="2.4–2.6 kg (~5.3–5.7 lb)" aria-label="Quantity of Fresh red snapper" autocomplete="off" enterkeyhint="done"><button type="button" class="step-btn qty-plus" data-id="m5" aria-label="Increase quantity of Fresh red snapper">+</button><span class="edited-badge" aria-label="Quantity edited">edited</span></div><div class="item-links"><button type="button" class="cart-btn" data-id="m5" aria-pressed="false">🛒 Add to cart</button><a class="pill pill-search" href="https://www.walmart.com.mx/search?q=huachinango" target="_blank" rel="noopener">🐟 Fresh local · search “huachinango” at Walmart</a><a class="pill pill-store" href="https://www.google.com/maps/search/?api=1&amp;query=La+Comer+Vallarta+Fluvial%2C+Av.+Fluvial+Vallarta+63%2C+Las+Gaviotas%2C+Puerto+Vallarta" target="_blank" rel="noopener">📍 La Comer fish counter</a><a class="pill pill-store" href="https://www.google.com/maps/search/?api=1&amp;query=pescaderia+Zona+Romantica+Puerto+Vallarta" target="_blank" rel="noopener">📍 Local fish market</a></div></div></li>
+        <li><label class="check-hit"><input type="checkbox" id="m6" aria-label="Fresh white fish for ceviche"></label><div class="item-body"><label class="item-main" for="m6"><span class="item-name">Fresh white fish for ceviche</span></label><div class="qty-row" data-id="m6"><span class="qty-label">Quantity</span><button type="button" class="step-btn qty-minus" data-id="m6" aria-label="Decrease quantity of Fresh white fish for ceviche">−</button><input type="text" class="qty-input" id="qty-m6" data-id="m6" value="1.4 kg (~3 lb; 400 g / ~1 lb if making tortas on Dec 28)" data-default="1.4 kg (~3 lb; 400 g / ~1 lb if making tortas on Dec 28)" aria-label="Quantity of Fresh white fish for ceviche" autocomplete="off" enterkeyhint="done"><button type="button" class="step-btn qty-plus" data-id="m6" aria-label="Increase quantity of Fresh white fish for ceviche">+</button><span class="edited-badge" aria-label="Quantity edited">edited</span></div><div class="item-links"><button type="button" class="cart-btn" data-id="m6" aria-pressed="false">🛒 Add to cart</button><a class="pill pill-search" href="https://www.walmart.com.mx/search?q=pescado" target="_blank" rel="noopener">🐟 Fresh local · search “pescado” at Walmart</a><a class="pill pill-store" href="https://www.google.com/maps/search/?api=1&amp;query=La+Comer+Vallarta+Fluvial%2C+Av.+Fluvial+Vallarta+63%2C+Las+Gaviotas%2C+Puerto+Vallarta" target="_blank" rel="noopener">📍 La Comer fish counter</a><a class="pill pill-store" href="https://www.google.com/maps/search/?api=1&amp;query=pescaderia+Zona+Romantica+Puerto+Vallarta" target="_blank" rel="noopener">📍 Local fish market</a></div></div></li>
       </ul>
     </section>
 
     <section class="card">
       <h2>Dairy &amp; Eggs</h2>
       <ul class="checklist">
-        <li><label class="check-hit"><input type="checkbox" id="d1" aria-label="Eggs"></label><div class="item-body"><label class="item-main" for="d1"><span class="item-name">Eggs</span><span class="item-qty">108–120 (9–10 cartons of 12)</span></label><div class="item-links"><a class="pill pill-search" href="https://www.walmart.com.mx/search?q=huevo+organico" target="_blank" rel="noopener">🔎 Search “huevo orgánico” at Walmart</a><a class="pill pill-store" href="https://www.google.com/maps/search/?api=1&amp;query=La+Comer+Vallarta+Fluvial%2C+Av.+Fluvial+Vallarta+63%2C+Las+Gaviotas%2C+Puerto+Vallarta" target="_blank" rel="noopener">📍 La Comer · Murlota organic</a><a class="pill pill-store" href="https://www.google.com/maps/search/?api=1&amp;query=Walmart%2C+Blvd.+Francisco+Medina+Ascencio+2900%2C+Puerto+Vallarta" target="_blank" rel="noopener">📍 Walmart · Aires de Campo organic</a></div></div></li>
-        <li><label class="check-hit"><input type="checkbox" id="d2" aria-label="Milk"></label><div class="item-body"><label class="item-main" for="d2"><span class="item-name">Milk</span><span class="item-qty">7–8 L (~2 gallons)</span></label><div class="item-links"><a class="pill pill-product" href="https://www.walmart.com.mx/ip/Leche-entera-Bove-organica-1-l/00750163930369" target="_blank" rel="noopener">🛒 View product · Bové organic whole milk 1 L</a><a class="pill pill-store" href="https://www.google.com/maps/search/?api=1&amp;query=Costco+Puerto+Vallarta%2C+Av.+Fluvial+Vallarta+134%2C+Puerto+Vallarta" target="_blank" rel="noopener">📍 Costco</a><a class="pill pill-store" href="https://www.google.com/maps/search/?api=1&amp;query=La+Comer+Vallarta+Fluvial%2C+Av.+Fluvial+Vallarta+63%2C+Las+Gaviotas%2C+Puerto+Vallarta" target="_blank" rel="noopener">📍 La Comer · Bové organic</a></div></div></li>
-        <li><label class="check-hit"><input type="checkbox" id="d3" aria-label="Plain yogurt"></label><div class="item-body"><label class="item-main" for="d3"><span class="item-name">Plain yogurt</span><span class="item-qty">4–5 kg (~9–11 lb)</span></label><div class="item-links"><a class="pill pill-product" href="https://www.soriana.com/yoghurt-natural-bove-organico-1-kg/2709470.html" target="_blank" rel="noopener">🛒 View product · Bové organic plain yogurt 1 kg</a><a class="pill pill-store" href="https://www.google.com/maps/search/?api=1&amp;query=La+Comer+Vallarta+Fluvial%2C+Av.+Fluvial+Vallarta+63%2C+Las+Gaviotas%2C+Puerto+Vallarta" target="_blank" rel="noopener">📍 La Comer · Bové organic</a></div></div></li>
-        <li><label class="check-hit"><input type="checkbox" id="d4" aria-label="Queso fresco or panela"></label><div class="item-body"><label class="item-main" for="d4"><span class="item-name">Queso fresco or panela</span><span class="item-qty">1.5 kg (~3.3 lb)</span></label><div class="item-links"><a class="pill pill-product" href="https://www.walmart.com.mx/ip/queso-panela-bove-organico-400-g/00750163930327" target="_blank" rel="noopener">🛒 View product · Bové organic panela 400 g</a><a class="pill pill-store" href="https://www.google.com/maps/search/?api=1&amp;query=La+Comer+Vallarta+Fluvial%2C+Av.+Fluvial+Vallarta+63%2C+Las+Gaviotas%2C+Puerto+Vallarta" target="_blank" rel="noopener">📍 La Comer · Bové organic</a></div></div></li>
-        <li><label class="check-hit"><input type="checkbox" id="d5" aria-label="Oaxaca or manchego cheese"></label><div class="item-body"><label class="item-main" for="d5"><span class="item-name">Oaxaca or manchego cheese</span><span class="item-qty">1 kg (~2.2 lb)</span></label><div class="item-links"><a class="pill pill-product" href="https://www.heb.com.mx/bove-queso-manchego-organico-400-gr-535247/p" target="_blank" rel="noopener">🛒 View product · Bové organic manchego 400 g</a><a class="pill pill-store" href="https://www.google.com/maps/search/?api=1&amp;query=La+Comer+Vallarta+Fluvial%2C+Av.+Fluvial+Vallarta+63%2C+Las+Gaviotas%2C+Puerto+Vallarta" target="_blank" rel="noopener">📍 La Comer · Bové organic</a></div></div></li>
-        <li><label class="check-hit"><input type="checkbox" id="d6" aria-label="Butter"></label><div class="item-body"><label class="item-main" for="d6"><span class="item-name">Butter</span><span class="item-qty">2–3 packs of 150 g (~1 lb)</span></label><div class="item-links"><a class="pill pill-search" href="https://www.walmart.com.mx/search?q=mantequilla+organica" target="_blank" rel="noopener">🔎 Search “mantequilla orgánica” at Walmart</a><a class="pill pill-store" href="https://www.google.com/maps/search/?api=1&amp;query=La+Comer+Vallarta+Fluvial%2C+Av.+Fluvial+Vallarta+63%2C+Las+Gaviotas%2C+Puerto+Vallarta" target="_blank" rel="noopener">📍 La Comer · Flor de Alfalfa</a></div></div></li>
+        <li><label class="check-hit"><input type="checkbox" id="d1" aria-label="Eggs"></label><div class="item-body"><label class="item-main" for="d1"><span class="item-name">Eggs</span></label><div class="qty-row" data-id="d1"><span class="qty-label">Quantity</span><button type="button" class="step-btn qty-minus" data-id="d1" aria-label="Decrease quantity of Eggs">−</button><input type="text" class="qty-input" id="qty-d1" data-id="d1" value="108–120 (9–10 cartons of 12)" data-default="108–120 (9–10 cartons of 12)" aria-label="Quantity of Eggs" autocomplete="off" enterkeyhint="done"><button type="button" class="step-btn qty-plus" data-id="d1" aria-label="Increase quantity of Eggs">+</button><span class="edited-badge" aria-label="Quantity edited">edited</span></div><div class="item-links"><button type="button" class="cart-btn" data-id="d1" aria-pressed="false">🛒 Add to cart</button><a class="pill pill-search" href="https://www.walmart.com.mx/search?q=huevo+organico" target="_blank" rel="noopener">🔎 Search “huevo orgánico” at Walmart</a><a class="pill pill-store" href="https://www.google.com/maps/search/?api=1&amp;query=La+Comer+Vallarta+Fluvial%2C+Av.+Fluvial+Vallarta+63%2C+Las+Gaviotas%2C+Puerto+Vallarta" target="_blank" rel="noopener">📍 La Comer · Murlota organic</a><a class="pill pill-store" href="https://www.google.com/maps/search/?api=1&amp;query=Walmart%2C+Blvd.+Francisco+Medina+Ascencio+2900%2C+Puerto+Vallarta" target="_blank" rel="noopener">📍 Walmart · Aires de Campo organic</a></div></div></li>
+        <li><label class="check-hit"><input type="checkbox" id="d2" aria-label="Milk"></label><div class="item-body"><label class="item-main" for="d2"><span class="item-name">Milk</span></label><div class="qty-row" data-id="d2"><span class="qty-label">Quantity</span><button type="button" class="step-btn qty-minus" data-id="d2" aria-label="Decrease quantity of Milk">−</button><input type="text" class="qty-input" id="qty-d2" data-id="d2" value="7–8 L (~2 gallons)" data-default="7–8 L (~2 gallons)" aria-label="Quantity of Milk" autocomplete="off" enterkeyhint="done"><button type="button" class="step-btn qty-plus" data-id="d2" aria-label="Increase quantity of Milk">+</button><span class="edited-badge" aria-label="Quantity edited">edited</span></div><div class="item-links"><button type="button" class="cart-btn" data-id="d2" aria-pressed="false">🛒 Add to cart</button><a class="pill pill-product" href="https://www.walmart.com.mx/ip/Leche-entera-Bove-organica-1-l/00750163930369" target="_blank" rel="noopener">🛒 View product · Bové organic whole milk 1 L</a><a class="pill pill-store" href="https://www.google.com/maps/search/?api=1&amp;query=Costco+Puerto+Vallarta%2C+Av.+Fluvial+Vallarta+134%2C+Puerto+Vallarta" target="_blank" rel="noopener">📍 Costco</a><a class="pill pill-store" href="https://www.google.com/maps/search/?api=1&amp;query=La+Comer+Vallarta+Fluvial%2C+Av.+Fluvial+Vallarta+63%2C+Las+Gaviotas%2C+Puerto+Vallarta" target="_blank" rel="noopener">📍 La Comer · Bové organic</a></div></div></li>
+        <li><label class="check-hit"><input type="checkbox" id="d3" aria-label="Plain yogurt"></label><div class="item-body"><label class="item-main" for="d3"><span class="item-name">Plain yogurt</span></label><div class="qty-row" data-id="d3"><span class="qty-label">Quantity</span><button type="button" class="step-btn qty-minus" data-id="d3" aria-label="Decrease quantity of Plain yogurt">−</button><input type="text" class="qty-input" id="qty-d3" data-id="d3" value="4–5 kg (~9–11 lb)" data-default="4–5 kg (~9–11 lb)" aria-label="Quantity of Plain yogurt" autocomplete="off" enterkeyhint="done"><button type="button" class="step-btn qty-plus" data-id="d3" aria-label="Increase quantity of Plain yogurt">+</button><span class="edited-badge" aria-label="Quantity edited">edited</span></div><div class="item-links"><button type="button" class="cart-btn" data-id="d3" aria-pressed="false">🛒 Add to cart</button><a class="pill pill-product" href="https://www.soriana.com/yoghurt-natural-bove-organico-1-kg/2709470.html" target="_blank" rel="noopener">🛒 View product · Bové organic plain yogurt 1 kg</a><a class="pill pill-store" href="https://www.google.com/maps/search/?api=1&amp;query=La+Comer+Vallarta+Fluvial%2C+Av.+Fluvial+Vallarta+63%2C+Las+Gaviotas%2C+Puerto+Vallarta" target="_blank" rel="noopener">📍 La Comer · Bové organic</a></div></div></li>
+        <li><label class="check-hit"><input type="checkbox" id="d4" aria-label="Queso fresco or panela"></label><div class="item-body"><label class="item-main" for="d4"><span class="item-name">Queso fresco or panela</span></label><div class="qty-row" data-id="d4"><span class="qty-label">Quantity</span><button type="button" class="step-btn qty-minus" data-id="d4" aria-label="Decrease quantity of Queso fresco or panela">−</button><input type="text" class="qty-input" id="qty-d4" data-id="d4" value="1.5 kg (~3.3 lb)" data-default="1.5 kg (~3.3 lb)" aria-label="Quantity of Queso fresco or panela" autocomplete="off" enterkeyhint="done"><button type="button" class="step-btn qty-plus" data-id="d4" aria-label="Increase quantity of Queso fresco or panela">+</button><span class="edited-badge" aria-label="Quantity edited">edited</span></div><div class="item-links"><button type="button" class="cart-btn" data-id="d4" aria-pressed="false">🛒 Add to cart</button><a class="pill pill-product" href="https://www.walmart.com.mx/ip/queso-panela-bove-organico-400-g/00750163930327" target="_blank" rel="noopener">🛒 View product · Bové organic panela 400 g</a><a class="pill pill-store" href="https://www.google.com/maps/search/?api=1&amp;query=La+Comer+Vallarta+Fluvial%2C+Av.+Fluvial+Vallarta+63%2C+Las+Gaviotas%2C+Puerto+Vallarta" target="_blank" rel="noopener">📍 La Comer · Bové organic</a></div></div></li>
+        <li><label class="check-hit"><input type="checkbox" id="d5" aria-label="Oaxaca or manchego cheese"></label><div class="item-body"><label class="item-main" for="d5"><span class="item-name">Oaxaca or manchego cheese</span></label><div class="qty-row" data-id="d5"><span class="qty-label">Quantity</span><button type="button" class="step-btn qty-minus" data-id="d5" aria-label="Decrease quantity of Oaxaca or manchego cheese">−</button><input type="text" class="qty-input" id="qty-d5" data-id="d5" value="1 kg (~2.2 lb)" data-default="1 kg (~2.2 lb)" aria-label="Quantity of Oaxaca or manchego cheese" autocomplete="off" enterkeyhint="done"><button type="button" class="step-btn qty-plus" data-id="d5" aria-label="Increase quantity of Oaxaca or manchego cheese">+</button><span class="edited-badge" aria-label="Quantity edited">edited</span></div><div class="item-links"><button type="button" class="cart-btn" data-id="d5" aria-pressed="false">🛒 Add to cart</button><a class="pill pill-product" href="https://www.heb.com.mx/bove-queso-manchego-organico-400-gr-535247/p" target="_blank" rel="noopener">🛒 View product · Bové organic manchego 400 g</a><a class="pill pill-store" href="https://www.google.com/maps/search/?api=1&amp;query=La+Comer+Vallarta+Fluvial%2C+Av.+Fluvial+Vallarta+63%2C+Las+Gaviotas%2C+Puerto+Vallarta" target="_blank" rel="noopener">📍 La Comer · Bové organic</a></div></div></li>
+        <li><label class="check-hit"><input type="checkbox" id="d6" aria-label="Butter"></label><div class="item-body"><label class="item-main" for="d6"><span class="item-name">Butter</span></label><div class="qty-row" data-id="d6"><span class="qty-label">Quantity</span><button type="button" class="step-btn qty-minus" data-id="d6" aria-label="Decrease quantity of Butter">−</button><input type="text" class="qty-input" id="qty-d6" data-id="d6" value="2–3 packs of 150 g (~1 lb)" data-default="2–3 packs of 150 g (~1 lb)" aria-label="Quantity of Butter" autocomplete="off" enterkeyhint="done"><button type="button" class="step-btn qty-plus" data-id="d6" aria-label="Increase quantity of Butter">+</button><span class="edited-badge" aria-label="Quantity edited">edited</span></div><div class="item-links"><button type="button" class="cart-btn" data-id="d6" aria-pressed="false">🛒 Add to cart</button><a class="pill pill-search" href="https://www.walmart.com.mx/search?q=mantequilla+organica" target="_blank" rel="noopener">🔎 Search “mantequilla orgánica” at Walmart</a><a class="pill pill-store" href="https://www.google.com/maps/search/?api=1&amp;query=La+Comer+Vallarta+Fluvial%2C+Av.+Fluvial+Vallarta+63%2C+Las+Gaviotas%2C+Puerto+Vallarta" target="_blank" rel="noopener">📍 La Comer · Flor de Alfalfa</a></div></div></li>
       </ul>
     </section>
 
     <section class="card">
       <h2>Bakery &amp; Tortillas</h2>
       <ul class="checklist">
-        <li><label class="check-hit"><input type="checkbox" id="b1" aria-label="Corn tortillas"></label><div class="item-body"><label class="item-main" for="b1"><span class="item-name">Corn tortillas</span><span class="item-qty">4.5–5 kg (~10–11 lb)</span></label><div class="item-links"><a class="pill pill-search" href="https://www.walmart.com.mx/search?q=tortilla+de+maiz" target="_blank" rel="noopener">🔎 Search “tortilla de maíz” at Walmart</a><a class="pill pill-store" href="https://www.google.com/maps/search/?api=1&amp;query=tortilleria+Zona+Romantica+Puerto+Vallarta" target="_blank" rel="noopener">📍 Local tortillería</a><a class="pill pill-store" href="https://www.google.com/maps/search/?api=1&amp;query=Organic+Select%2C+Aquiles+Serd%C3%A1n+522%2C+Zona+Rom%C3%A1ntica%2C+Puerto+Vallarta" target="_blank" rel="noopener">📍 Organic Select</a></div></div></li>
-        <li><label class="check-hit"><input type="checkbox" id="b2" aria-label="Tortilla chips"></label><div class="item-body"><label class="item-main" for="b2"><span class="item-name">Tortilla chips (totopos)</span><span class="item-qty">2 kg (5 bags of 400 g)</span></label><div class="item-links"><a class="pill pill-search" href="https://www.walmart.com.mx/search?q=totopos" target="_blank" rel="noopener">🔎 Search “totopos” at Walmart</a><a class="pill pill-store" href="https://www.google.com/maps/search/?api=1&amp;query=Organic+Select%2C+Aquiles+Serd%C3%A1n+522%2C+Zona+Rom%C3%A1ntica%2C+Puerto+Vallarta" target="_blank" rel="noopener">📍 Organic Select</a><a class="pill pill-store" href="https://www.google.com/maps/search/?api=1&amp;query=La+Comer+Vallarta+Fluvial%2C+Av.+Fluvial+Vallarta+63%2C+Las+Gaviotas%2C+Puerto+Vallarta" target="_blank" rel="noopener">📍 La Comer</a></div></div></li>
-        <li><label class="check-hit"><input type="checkbox" id="b3" aria-label="Bolillo or telera rolls"></label><div class="item-body"><label class="item-main" for="b3"><span class="item-name">Bolillo or telera rolls</span><span class="item-qty">10 (18 if also making tortas on Dec 28)</span></label><div class="item-links"><a class="pill pill-search" href="https://www.walmart.com.mx/search?q=bolillo" target="_blank" rel="noopener">🥖 Fresh bakery · search “bolillo” at Walmart</a><a class="pill pill-store" href="https://www.google.com/maps/search/?api=1&amp;query=La+Comer+Vallarta+Fluvial%2C+Av.+Fluvial+Vallarta+63%2C+Las+Gaviotas%2C+Puerto+Vallarta" target="_blank" rel="noopener">📍 La Comer bakery</a><a class="pill pill-store" href="https://www.google.com/maps/search/?api=1&amp;query=panaderia+Zona+Romantica+Puerto+Vallarta" target="_blank" rel="noopener">📍 Local bakery</a></div></div></li>
-        <li><label class="check-hit"><input type="checkbox" id="b4" aria-label="Sliced sandwich bread"></label><div class="item-body"><label class="item-main" for="b4"><span class="item-name">Sliced sandwich bread (for toast)</span><span class="item-qty">1 large loaf</span></label><div class="item-links"><a class="pill pill-search" href="https://www.walmart.com.mx/search?q=pan+de+caja" target="_blank" rel="noopener">🔎 Search “pan de caja” at Walmart</a><a class="pill pill-store" href="https://www.google.com/maps/search/?api=1&amp;query=La+Comer+Vallarta+Fluvial%2C+Av.+Fluvial+Vallarta+63%2C+Las+Gaviotas%2C+Puerto+Vallarta" target="_blank" rel="noopener">📍 La Comer</a><a class="pill pill-store" href="https://www.google.com/maps/search/?api=1&amp;query=Organic+Select%2C+Aquiles+Serd%C3%A1n+522%2C+Zona+Rom%C3%A1ntica%2C+Puerto+Vallarta" target="_blank" rel="noopener">📍 Organic Select</a></div></div></li>
-        <li><label class="check-hit"><input type="checkbox" id="b5" aria-label="Tostadas"></label><div class="item-body"><label class="item-main" for="b5"><span class="item-name">Tostadas</span><span class="item-qty">3 packs</span></label><div class="item-links"><a class="pill pill-search" href="https://www.walmart.com.mx/search?q=tostadas" target="_blank" rel="noopener">🔎 Search “tostadas” at Walmart</a><a class="pill pill-store" href="https://www.google.com/maps/search/?api=1&amp;query=La+Comer+Vallarta+Fluvial%2C+Av.+Fluvial+Vallarta+63%2C+Las+Gaviotas%2C+Puerto+Vallarta" target="_blank" rel="noopener">📍 La Comer · Campo Vivo organic</a></div></div></li>
+        <li><label class="check-hit"><input type="checkbox" id="b1" aria-label="Corn tortillas"></label><div class="item-body"><label class="item-main" for="b1"><span class="item-name">Corn tortillas</span></label><div class="qty-row" data-id="b1"><span class="qty-label">Quantity</span><button type="button" class="step-btn qty-minus" data-id="b1" aria-label="Decrease quantity of Corn tortillas">−</button><input type="text" class="qty-input" id="qty-b1" data-id="b1" value="4.5–5 kg (~10–11 lb)" data-default="4.5–5 kg (~10–11 lb)" aria-label="Quantity of Corn tortillas" autocomplete="off" enterkeyhint="done"><button type="button" class="step-btn qty-plus" data-id="b1" aria-label="Increase quantity of Corn tortillas">+</button><span class="edited-badge" aria-label="Quantity edited">edited</span></div><div class="item-links"><button type="button" class="cart-btn" data-id="b1" aria-pressed="false">🛒 Add to cart</button><a class="pill pill-search" href="https://www.walmart.com.mx/search?q=tortilla+de+maiz" target="_blank" rel="noopener">🔎 Search “tortilla de maíz” at Walmart</a><a class="pill pill-store" href="https://www.google.com/maps/search/?api=1&amp;query=tortilleria+Zona+Romantica+Puerto+Vallarta" target="_blank" rel="noopener">📍 Local tortillería</a><a class="pill pill-store" href="https://www.google.com/maps/search/?api=1&amp;query=Organic+Select%2C+Aquiles+Serd%C3%A1n+522%2C+Zona+Rom%C3%A1ntica%2C+Puerto+Vallarta" target="_blank" rel="noopener">📍 Organic Select</a></div></div></li>
+        <li><label class="check-hit"><input type="checkbox" id="b2" aria-label="Tortilla chips"></label><div class="item-body"><label class="item-main" for="b2"><span class="item-name">Tortilla chips (totopos)</span></label><div class="qty-row" data-id="b2"><span class="qty-label">Quantity</span><button type="button" class="step-btn qty-minus" data-id="b2" aria-label="Decrease quantity of Tortilla chips">−</button><input type="text" class="qty-input" id="qty-b2" data-id="b2" value="2 kg (5 bags of 400 g)" data-default="2 kg (5 bags of 400 g)" aria-label="Quantity of Tortilla chips" autocomplete="off" enterkeyhint="done"><button type="button" class="step-btn qty-plus" data-id="b2" aria-label="Increase quantity of Tortilla chips">+</button><span class="edited-badge" aria-label="Quantity edited">edited</span></div><div class="item-links"><button type="button" class="cart-btn" data-id="b2" aria-pressed="false">🛒 Add to cart</button><a class="pill pill-search" href="https://www.walmart.com.mx/search?q=totopos" target="_blank" rel="noopener">🔎 Search “totopos” at Walmart</a><a class="pill pill-store" href="https://www.google.com/maps/search/?api=1&amp;query=Organic+Select%2C+Aquiles+Serd%C3%A1n+522%2C+Zona+Rom%C3%A1ntica%2C+Puerto+Vallarta" target="_blank" rel="noopener">📍 Organic Select</a><a class="pill pill-store" href="https://www.google.com/maps/search/?api=1&amp;query=La+Comer+Vallarta+Fluvial%2C+Av.+Fluvial+Vallarta+63%2C+Las+Gaviotas%2C+Puerto+Vallarta" target="_blank" rel="noopener">📍 La Comer</a></div></div></li>
+        <li><label class="check-hit"><input type="checkbox" id="b3" aria-label="Bolillo or telera rolls"></label><div class="item-body"><label class="item-main" for="b3"><span class="item-name">Bolillo or telera rolls</span></label><div class="qty-row" data-id="b3"><span class="qty-label">Quantity</span><button type="button" class="step-btn qty-minus" data-id="b3" aria-label="Decrease quantity of Bolillo or telera rolls">−</button><input type="text" class="qty-input" id="qty-b3" data-id="b3" value="10 (18 if also making tortas on Dec 28)" data-default="10 (18 if also making tortas on Dec 28)" aria-label="Quantity of Bolillo or telera rolls" autocomplete="off" enterkeyhint="done"><button type="button" class="step-btn qty-plus" data-id="b3" aria-label="Increase quantity of Bolillo or telera rolls">+</button><span class="edited-badge" aria-label="Quantity edited">edited</span></div><div class="item-links"><button type="button" class="cart-btn" data-id="b3" aria-pressed="false">🛒 Add to cart</button><a class="pill pill-search" href="https://www.walmart.com.mx/search?q=bolillo" target="_blank" rel="noopener">🥖 Fresh bakery · search “bolillo” at Walmart</a><a class="pill pill-store" href="https://www.google.com/maps/search/?api=1&amp;query=La+Comer+Vallarta+Fluvial%2C+Av.+Fluvial+Vallarta+63%2C+Las+Gaviotas%2C+Puerto+Vallarta" target="_blank" rel="noopener">📍 La Comer bakery</a><a class="pill pill-store" href="https://www.google.com/maps/search/?api=1&amp;query=panaderia+Zona+Romantica+Puerto+Vallarta" target="_blank" rel="noopener">📍 Local bakery</a></div></div></li>
+        <li><label class="check-hit"><input type="checkbox" id="b4" aria-label="Sliced sandwich bread"></label><div class="item-body"><label class="item-main" for="b4"><span class="item-name">Sliced sandwich bread (for toast)</span></label><div class="qty-row" data-id="b4"><span class="qty-label">Quantity</span><button type="button" class="step-btn qty-minus" data-id="b4" aria-label="Decrease quantity of Sliced sandwich bread">−</button><input type="text" class="qty-input" id="qty-b4" data-id="b4" value="1 large loaf" data-default="1 large loaf" aria-label="Quantity of Sliced sandwich bread" autocomplete="off" enterkeyhint="done"><button type="button" class="step-btn qty-plus" data-id="b4" aria-label="Increase quantity of Sliced sandwich bread">+</button><span class="edited-badge" aria-label="Quantity edited">edited</span></div><div class="item-links"><button type="button" class="cart-btn" data-id="b4" aria-pressed="false">🛒 Add to cart</button><a class="pill pill-search" href="https://www.walmart.com.mx/search?q=pan+de+caja" target="_blank" rel="noopener">🔎 Search “pan de caja” at Walmart</a><a class="pill pill-store" href="https://www.google.com/maps/search/?api=1&amp;query=La+Comer+Vallarta+Fluvial%2C+Av.+Fluvial+Vallarta+63%2C+Las+Gaviotas%2C+Puerto+Vallarta" target="_blank" rel="noopener">📍 La Comer</a><a class="pill pill-store" href="https://www.google.com/maps/search/?api=1&amp;query=Organic+Select%2C+Aquiles+Serd%C3%A1n+522%2C+Zona+Rom%C3%A1ntica%2C+Puerto+Vallarta" target="_blank" rel="noopener">📍 Organic Select</a></div></div></li>
+        <li><label class="check-hit"><input type="checkbox" id="b5" aria-label="Tostadas"></label><div class="item-body"><label class="item-main" for="b5"><span class="item-name">Tostadas</span></label><div class="qty-row" data-id="b5"><span class="qty-label">Quantity</span><button type="button" class="step-btn qty-minus" data-id="b5" aria-label="Decrease quantity of Tostadas">−</button><input type="text" class="qty-input" id="qty-b5" data-id="b5" value="3 packs" data-default="3 packs" aria-label="Quantity of Tostadas" autocomplete="off" enterkeyhint="done"><button type="button" class="step-btn qty-plus" data-id="b5" aria-label="Increase quantity of Tostadas">+</button><span class="edited-badge" aria-label="Quantity edited">edited</span></div><div class="item-links"><button type="button" class="cart-btn" data-id="b5" aria-pressed="false">🛒 Add to cart</button><a class="pill pill-search" href="https://www.walmart.com.mx/search?q=tostadas" target="_blank" rel="noopener">🔎 Search “tostadas” at Walmart</a><a class="pill pill-store" href="https://www.google.com/maps/search/?api=1&amp;query=La+Comer+Vallarta+Fluvial%2C+Av.+Fluvial+Vallarta+63%2C+Las+Gaviotas%2C+Puerto+Vallarta" target="_blank" rel="noopener">📍 La Comer · Campo Vivo organic</a></div></div></li>
       </ul>
     </section>
 
     <section class="card">
       <h2>Pantry &amp; Grains</h2>
       <ul class="checklist">
-        <li><label class="check-hit"><input type="checkbox" id="g1" aria-label="Dry beans"></label><div class="item-body"><label class="item-main" for="g1"><span class="item-name">Dry beans</span><span class="item-qty">2.8–3 kg (~6–6.5 lb)</span></label><div class="item-links"><a class="pill pill-product" href="https://www.walmart.com.mx/ip/Frijol-negro-Campo-Vivo-organico-1-kg/00750223617311" target="_blank" rel="noopener">🛒 View product · Campo Vivo organic black beans 1 kg (Walmart)</a><a class="pill pill-store" href="https://www.google.com/maps/search/?api=1&amp;query=Walmart%2C+Blvd.+Francisco+Medina+Ascencio+2900%2C+Puerto+Vallarta" target="_blank" rel="noopener">📍 Walmart</a><a class="pill pill-store" href="https://www.google.com/maps/search/?api=1&amp;query=Organic+Select%2C+Aquiles+Serd%C3%A1n+522%2C+Zona+Rom%C3%A1ntica%2C+Puerto+Vallarta" target="_blank" rel="noopener">📍 Organic Select</a></div></div></li>
-        <li><label class="check-hit"><input type="checkbox" id="g2" aria-label="White rice"></label><div class="item-body"><label class="item-main" for="g2"><span class="item-name">White rice</span><span class="item-qty">2–2.5 kg (~4.5–5.5 lb)</span></label><div class="item-links"><a class="pill pill-product" href="https://www.chedraui.com.mx/arroz-okko-organico-1kg-3848323/p" target="_blank" rel="noopener">🛒 View product · Okko organic 1 kg (Chedraui)</a><a class="pill pill-product" href="https://www.walmart.com.mx/ip/arroz-okko-superfoods-organico-1-kg/00750060800223" target="_blank" rel="noopener">🛒 View product · Okko organic 1 kg (Walmart)</a><a class="pill pill-store" href="https://www.google.com/maps/search/?api=1&amp;query=Chedraui%2C+Blvd.+Francisco+Medina+Ascencio+2735%2C+Puerto+Vallarta" target="_blank" rel="noopener">📍 Chedraui</a><a class="pill pill-store" href="https://www.google.com/maps/search/?api=1&amp;query=Walmart%2C+Blvd.+Francisco+Medina+Ascencio+2900%2C+Puerto+Vallarta" target="_blank" rel="noopener">📍 Walmart</a></div></div></li>
-        <li><label class="check-hit"><input type="checkbox" id="g3" aria-label="Precooked hominy"></label><div class="item-body"><label class="item-main" for="g3"><span class="item-name">Precooked hominy (maíz pozolero)</span><span class="item-qty">1.5–2 kg (2 bags of 1 kg)</span></label><div class="item-links"><a class="pill pill-search" href="https://www.walmart.com.mx/search?q=maiz+pozolero" target="_blank" rel="noopener">🔎 Search “maíz pozolero” at Walmart</a><a class="pill pill-store" href="https://www.google.com/maps/search/?api=1&amp;query=La+Comer+Vallarta+Fluvial%2C+Av.+Fluvial+Vallarta+63%2C+Las+Gaviotas%2C+Puerto+Vallarta" target="_blank" rel="noopener">📍 La Comer</a><a class="pill pill-store" href="https://www.google.com/maps/search/?api=1&amp;query=Walmart%2C+Blvd.+Francisco+Medina+Ascencio+2900%2C+Puerto+Vallarta" target="_blank" rel="noopener">📍 Walmart</a></div></div></li>
-        <li><label class="check-hit"><input type="checkbox" id="g4" aria-label="Dried chilies for pozole"></label><div class="item-body"><label class="item-main" for="g4"><span class="item-name">Dried chilies for pozole (guajillo &amp; ancho)</span><span class="item-qty">150 g (~5 oz)</span></label><div class="item-links"><a class="pill pill-search" href="https://www.walmart.com.mx/search?q=chile+guajillo" target="_blank" rel="noopener">🔎 Search “chile guajillo” at Walmart</a><a class="pill pill-store" href="https://www.google.com/maps/search/?api=1&amp;query=La+Comer+Vallarta+Fluvial%2C+Av.+Fluvial+Vallarta+63%2C+Las+Gaviotas%2C+Puerto+Vallarta" target="_blank" rel="noopener">📍 La Comer</a><a class="pill pill-store" href="https://www.google.com/maps/search/?api=1&amp;query=Mercado+Ollin%2C+L%C3%A1zaro+C%C3%A1rdenas+205%2C+Zona+Rom%C3%A1ntica%2C+Puerto+Vallarta" target="_blank" rel="noopener">📍 Mercado Ollin</a></div></div></li>
+        <li><label class="check-hit"><input type="checkbox" id="g1" aria-label="Dry beans"></label><div class="item-body"><label class="item-main" for="g1"><span class="item-name">Dry beans</span></label><div class="qty-row" data-id="g1"><span class="qty-label">Quantity</span><button type="button" class="step-btn qty-minus" data-id="g1" aria-label="Decrease quantity of Dry beans">−</button><input type="text" class="qty-input" id="qty-g1" data-id="g1" value="2.8–3 kg (~6–6.5 lb)" data-default="2.8–3 kg (~6–6.5 lb)" aria-label="Quantity of Dry beans" autocomplete="off" enterkeyhint="done"><button type="button" class="step-btn qty-plus" data-id="g1" aria-label="Increase quantity of Dry beans">+</button><span class="edited-badge" aria-label="Quantity edited">edited</span></div><div class="item-links"><button type="button" class="cart-btn" data-id="g1" aria-pressed="false">🛒 Add to cart</button><a class="pill pill-product" href="https://www.walmart.com.mx/ip/Frijol-negro-Campo-Vivo-organico-1-kg/00750223617311" target="_blank" rel="noopener">🛒 View product · Campo Vivo organic black beans 1 kg (Walmart)</a><a class="pill pill-store" href="https://www.google.com/maps/search/?api=1&amp;query=Walmart%2C+Blvd.+Francisco+Medina+Ascencio+2900%2C+Puerto+Vallarta" target="_blank" rel="noopener">📍 Walmart</a><a class="pill pill-store" href="https://www.google.com/maps/search/?api=1&amp;query=Organic+Select%2C+Aquiles+Serd%C3%A1n+522%2C+Zona+Rom%C3%A1ntica%2C+Puerto+Vallarta" target="_blank" rel="noopener">📍 Organic Select</a></div></div></li>
+        <li><label class="check-hit"><input type="checkbox" id="g2" aria-label="White rice"></label><div class="item-body"><label class="item-main" for="g2"><span class="item-name">White rice</span></label><div class="qty-row" data-id="g2"><span class="qty-label">Quantity</span><button type="button" class="step-btn qty-minus" data-id="g2" aria-label="Decrease quantity of White rice">−</button><input type="text" class="qty-input" id="qty-g2" data-id="g2" value="2–2.5 kg (~4.5–5.5 lb)" data-default="2–2.5 kg (~4.5–5.5 lb)" aria-label="Quantity of White rice" autocomplete="off" enterkeyhint="done"><button type="button" class="step-btn qty-plus" data-id="g2" aria-label="Increase quantity of White rice">+</button><span class="edited-badge" aria-label="Quantity edited">edited</span></div><div class="item-links"><button type="button" class="cart-btn" data-id="g2" aria-pressed="false">🛒 Add to cart</button><a class="pill pill-product" href="https://www.chedraui.com.mx/arroz-okko-organico-1kg-3848323/p" target="_blank" rel="noopener">🛒 View product · Okko organic 1 kg (Chedraui)</a><a class="pill pill-product" href="https://www.walmart.com.mx/ip/arroz-okko-superfoods-organico-1-kg/00750060800223" target="_blank" rel="noopener">🛒 View product · Okko organic 1 kg (Walmart)</a><a class="pill pill-store" href="https://www.google.com/maps/search/?api=1&amp;query=Chedraui%2C+Blvd.+Francisco+Medina+Ascencio+2735%2C+Puerto+Vallarta" target="_blank" rel="noopener">📍 Chedraui</a><a class="pill pill-store" href="https://www.google.com/maps/search/?api=1&amp;query=Walmart%2C+Blvd.+Francisco+Medina+Ascencio+2900%2C+Puerto+Vallarta" target="_blank" rel="noopener">📍 Walmart</a></div></div></li>
+        <li><label class="check-hit"><input type="checkbox" id="g3" aria-label="Precooked hominy"></label><div class="item-body"><label class="item-main" for="g3"><span class="item-name">Precooked hominy (maíz pozolero)</span></label><div class="qty-row" data-id="g3"><span class="qty-label">Quantity</span><button type="button" class="step-btn qty-minus" data-id="g3" aria-label="Decrease quantity of Precooked hominy">−</button><input type="text" class="qty-input" id="qty-g3" data-id="g3" value="1.5–2 kg (2 bags of 1 kg)" data-default="1.5–2 kg (2 bags of 1 kg)" aria-label="Quantity of Precooked hominy" autocomplete="off" enterkeyhint="done"><button type="button" class="step-btn qty-plus" data-id="g3" aria-label="Increase quantity of Precooked hominy">+</button><span class="edited-badge" aria-label="Quantity edited">edited</span></div><div class="item-links"><button type="button" class="cart-btn" data-id="g3" aria-pressed="false">🛒 Add to cart</button><a class="pill pill-search" href="https://www.walmart.com.mx/search?q=maiz+pozolero" target="_blank" rel="noopener">🔎 Search “maíz pozolero” at Walmart</a><a class="pill pill-store" href="https://www.google.com/maps/search/?api=1&amp;query=La+Comer+Vallarta+Fluvial%2C+Av.+Fluvial+Vallarta+63%2C+Las+Gaviotas%2C+Puerto+Vallarta" target="_blank" rel="noopener">📍 La Comer</a><a class="pill pill-store" href="https://www.google.com/maps/search/?api=1&amp;query=Walmart%2C+Blvd.+Francisco+Medina+Ascencio+2900%2C+Puerto+Vallarta" target="_blank" rel="noopener">📍 Walmart</a></div></div></li>
+        <li><label class="check-hit"><input type="checkbox" id="g4" aria-label="Dried chilies for pozole"></label><div class="item-body"><label class="item-main" for="g4"><span class="item-name">Dried chilies for pozole (guajillo &amp; ancho)</span></label><div class="qty-row" data-id="g4"><span class="qty-label">Quantity</span><button type="button" class="step-btn qty-minus" data-id="g4" aria-label="Decrease quantity of Dried chilies for pozole">−</button><input type="text" class="qty-input" id="qty-g4" data-id="g4" value="150 g (~5 oz)" data-default="150 g (~5 oz)" aria-label="Quantity of Dried chilies for pozole" autocomplete="off" enterkeyhint="done"><button type="button" class="step-btn qty-plus" data-id="g4" aria-label="Increase quantity of Dried chilies for pozole">+</button><span class="edited-badge" aria-label="Quantity edited">edited</span></div><div class="item-links"><button type="button" class="cart-btn" data-id="g4" aria-pressed="false">🛒 Add to cart</button><a class="pill pill-search" href="https://www.walmart.com.mx/search?q=chile+guajillo" target="_blank" rel="noopener">🔎 Search “chile guajillo” at Walmart</a><a class="pill pill-store" href="https://www.google.com/maps/search/?api=1&amp;query=La+Comer+Vallarta+Fluvial%2C+Av.+Fluvial+Vallarta+63%2C+Las+Gaviotas%2C+Puerto+Vallarta" target="_blank" rel="noopener">📍 La Comer</a><a class="pill pill-store" href="https://www.google.com/maps/search/?api=1&amp;query=Mercado+Ollin%2C+L%C3%A1zaro+C%C3%A1rdenas+205%2C+Zona+Rom%C3%A1ntica%2C+Puerto+Vallarta" target="_blank" rel="noopener">📍 Mercado Ollin</a></div></div></li>
       </ul>
     </section>
 
     <section class="card">
       <h2>Breakfast, Snacks &amp; Spreads</h2>
       <ul class="checklist">
-        <li><label class="check-hit"><input type="checkbox" id="s1" aria-label="Ground coffee"></label><div class="item-body"><label class="item-main" for="s1"><span class="item-name">Ground coffee</span><span class="item-qty">700 g–1 kg (~1.5–2.2 lb)</span></label><div class="item-links"><a class="pill pill-product" href="https://www.walmart.com.mx/ip/Cafe-puro-tostado-y-molido-Extra-Special-organico-tueste-oscuro-420-g/00750649501818" target="_blank" rel="noopener">🛒 View product · Extra Special organic dark roast 420 g (Walmart)</a><a class="pill pill-store" href="https://www.google.com/maps/search/?api=1&amp;query=La+Comer+Vallarta+Fluvial%2C+Av.+Fluvial+Vallarta+63%2C+Las+Gaviotas%2C+Puerto+Vallarta" target="_blank" rel="noopener">📍 La Comer · Blasón organic</a><a class="pill pill-store" href="https://www.google.com/maps/search/?api=1&amp;query=Walmart%2C+Blvd.+Francisco+Medina+Ascencio+2900%2C+Puerto+Vallarta" target="_blank" rel="noopener">📍 Walmart</a></div></div></li>
-        <li><label class="check-hit"><input type="checkbox" id="s2" aria-label="Cereal"></label><div class="item-body"><label class="item-main" for="s2"><span class="item-name">Cereal</span><span class="item-qty">2 boxes</span></label><div class="item-links"><a class="pill pill-search" href="https://www.walmart.com.mx/search?q=cereal+organico" target="_blank" rel="noopener">🔎 Search “cereal orgánico” at Walmart</a><a class="pill pill-store" href="https://www.google.com/maps/search/?api=1&amp;query=La+Comer+Vallarta+Fluvial%2C+Av.+Fluvial+Vallarta+63%2C+Las+Gaviotas%2C+Puerto+Vallarta" target="_blank" rel="noopener">📍 La Comer · Campo Vivo</a></div></div></li>
-        <li><label class="check-hit"><input type="checkbox" id="s3" aria-label="Cookies / crackers"></label><div class="item-body"><label class="item-main" for="s3"><span class="item-name">Cookies / crackers</span><span class="item-qty">4–5 packs</span></label><div class="item-links"><a class="pill pill-search" href="https://www.walmart.com.mx/search?q=galletas+organicas" target="_blank" rel="noopener">🔎 Search “galletas orgánicas” at Walmart</a><a class="pill pill-store" href="https://www.google.com/maps/search/?api=1&amp;query=Organic+Select%2C+Aquiles+Serd%C3%A1n+522%2C+Zona+Rom%C3%A1ntica%2C+Puerto+Vallarta" target="_blank" rel="noopener">📍 Organic Select</a><a class="pill pill-store" href="https://www.google.com/maps/search/?api=1&amp;query=La+Comer+Vallarta+Fluvial%2C+Av.+Fluvial+Vallarta+63%2C+Las+Gaviotas%2C+Puerto+Vallarta" target="_blank" rel="noopener">📍 La Comer</a></div></div></li>
-        <li><label class="check-hit"><input type="checkbox" id="s4" aria-label="Strawberry jam"></label><div class="item-body"><label class="item-main" for="s4"><span class="item-name">Strawberry jam</span><span class="item-qty">1 jar</span></label><div class="item-links"><a class="pill pill-product" href="https://www.costco.com.mx/Grocery/Grocery/Mermeladas-Mieles-y-Untables/Kirkland-Signature-Mermelada-de-Fresa-Organica-119-kg/p/421793" target="_blank" rel="noopener">🛒 View product · Kirkland organic strawberry jam 1.19 kg (Costco)</a><a class="pill pill-store" href="https://www.google.com/maps/search/?api=1&amp;query=Costco+Puerto+Vallarta%2C+Av.+Fluvial+Vallarta+134%2C+Puerto+Vallarta" target="_blank" rel="noopener">📍 Costco · Kirkland organic</a></div></div></li>
-        <li><label class="check-hit"><input type="checkbox" id="s5" aria-label="Hazelnut spread"></label><div class="item-body"><label class="item-main" for="s5"><span class="item-name">Hazelnut spread (Nutella or organic alternative)</span><span class="item-qty">1 jar</span></label><div class="item-links"><a class="pill pill-search" href="https://www.walmart.com.mx/search?q=crema+de+avellana" target="_blank" rel="noopener">🔎 Search “crema de avellana” at Walmart</a><a class="pill pill-store" href="https://www.google.com/maps/search/?api=1&amp;query=Organic+Select%2C+Aquiles+Serd%C3%A1n+522%2C+Zona+Rom%C3%A1ntica%2C+Puerto+Vallarta" target="_blank" rel="noopener">📍 Organic Select</a><a class="pill pill-store" href="https://www.google.com/maps/search/?api=1&amp;query=La+Comer+Vallarta+Fluvial%2C+Av.+Fluvial+Vallarta+63%2C+Las+Gaviotas%2C+Puerto+Vallarta" target="_blank" rel="noopener">📍 La Comer</a></div></div></li>
-        <li><label class="check-hit"><input type="checkbox" id="s6" aria-label="Pancake mix"></label><div class="item-body"><label class="item-main" for="s6"><span class="item-name">Pancake mix</span><span class="item-qty">1 box</span></label><div class="item-links"><a class="pill pill-search" href="https://www.walmart.com.mx/search?q=harina+para+hot+cakes" target="_blank" rel="noopener">🔎 Search “harina para hot cakes” at Walmart</a><a class="pill pill-store" href="https://www.google.com/maps/search/?api=1&amp;query=Organic+Select%2C+Aquiles+Serd%C3%A1n+522%2C+Zona+Rom%C3%A1ntica%2C+Puerto+Vallarta" target="_blank" rel="noopener">📍 Organic Select</a><a class="pill pill-store" href="https://www.google.com/maps/search/?api=1&amp;query=Walmart%2C+Blvd.+Francisco+Medina+Ascencio+2900%2C+Puerto+Vallarta" target="_blank" rel="noopener">📍 Walmart</a></div></div></li>
+        <li><label class="check-hit"><input type="checkbox" id="s1" aria-label="Ground coffee"></label><div class="item-body"><label class="item-main" for="s1"><span class="item-name">Ground coffee</span></label><div class="qty-row" data-id="s1"><span class="qty-label">Quantity</span><button type="button" class="step-btn qty-minus" data-id="s1" aria-label="Decrease quantity of Ground coffee">−</button><input type="text" class="qty-input" id="qty-s1" data-id="s1" value="700 g–1 kg (~1.5–2.2 lb)" data-default="700 g–1 kg (~1.5–2.2 lb)" aria-label="Quantity of Ground coffee" autocomplete="off" enterkeyhint="done"><button type="button" class="step-btn qty-plus" data-id="s1" aria-label="Increase quantity of Ground coffee">+</button><span class="edited-badge" aria-label="Quantity edited">edited</span></div><div class="item-links"><button type="button" class="cart-btn" data-id="s1" aria-pressed="false">🛒 Add to cart</button><a class="pill pill-product" href="https://www.walmart.com.mx/ip/Cafe-puro-tostado-y-molido-Extra-Special-organico-tueste-oscuro-420-g/00750649501818" target="_blank" rel="noopener">🛒 View product · Extra Special organic dark roast 420 g (Walmart)</a><a class="pill pill-store" href="https://www.google.com/maps/search/?api=1&amp;query=La+Comer+Vallarta+Fluvial%2C+Av.+Fluvial+Vallarta+63%2C+Las+Gaviotas%2C+Puerto+Vallarta" target="_blank" rel="noopener">📍 La Comer · Blasón organic</a><a class="pill pill-store" href="https://www.google.com/maps/search/?api=1&amp;query=Walmart%2C+Blvd.+Francisco+Medina+Ascencio+2900%2C+Puerto+Vallarta" target="_blank" rel="noopener">📍 Walmart</a></div></div></li>
+        <li><label class="check-hit"><input type="checkbox" id="s2" aria-label="Cereal"></label><div class="item-body"><label class="item-main" for="s2"><span class="item-name">Cereal</span></label><div class="qty-row" data-id="s2"><span class="qty-label">Quantity</span><button type="button" class="step-btn qty-minus" data-id="s2" aria-label="Decrease quantity of Cereal">−</button><input type="text" class="qty-input" id="qty-s2" data-id="s2" value="2 boxes" data-default="2 boxes" aria-label="Quantity of Cereal" autocomplete="off" enterkeyhint="done"><button type="button" class="step-btn qty-plus" data-id="s2" aria-label="Increase quantity of Cereal">+</button><span class="edited-badge" aria-label="Quantity edited">edited</span></div><div class="item-links"><button type="button" class="cart-btn" data-id="s2" aria-pressed="false">🛒 Add to cart</button><a class="pill pill-search" href="https://www.walmart.com.mx/search?q=cereal+organico" target="_blank" rel="noopener">🔎 Search “cereal orgánico” at Walmart</a><a class="pill pill-store" href="https://www.google.com/maps/search/?api=1&amp;query=La+Comer+Vallarta+Fluvial%2C+Av.+Fluvial+Vallarta+63%2C+Las+Gaviotas%2C+Puerto+Vallarta" target="_blank" rel="noopener">📍 La Comer · Campo Vivo</a></div></div></li>
+        <li><label class="check-hit"><input type="checkbox" id="s3" aria-label="Cookies / crackers"></label><div class="item-body"><label class="item-main" for="s3"><span class="item-name">Cookies / crackers</span></label><div class="qty-row" data-id="s3"><span class="qty-label">Quantity</span><button type="button" class="step-btn qty-minus" data-id="s3" aria-label="Decrease quantity of Cookies / crackers">−</button><input type="text" class="qty-input" id="qty-s3" data-id="s3" value="4–5 packs" data-default="4–5 packs" aria-label="Quantity of Cookies / crackers" autocomplete="off" enterkeyhint="done"><button type="button" class="step-btn qty-plus" data-id="s3" aria-label="Increase quantity of Cookies / crackers">+</button><span class="edited-badge" aria-label="Quantity edited">edited</span></div><div class="item-links"><button type="button" class="cart-btn" data-id="s3" aria-pressed="false">🛒 Add to cart</button><a class="pill pill-search" href="https://www.walmart.com.mx/search?q=galletas+organicas" target="_blank" rel="noopener">🔎 Search “galletas orgánicas” at Walmart</a><a class="pill pill-store" href="https://www.google.com/maps/search/?api=1&amp;query=Organic+Select%2C+Aquiles+Serd%C3%A1n+522%2C+Zona+Rom%C3%A1ntica%2C+Puerto+Vallarta" target="_blank" rel="noopener">📍 Organic Select</a><a class="pill pill-store" href="https://www.google.com/maps/search/?api=1&amp;query=La+Comer+Vallarta+Fluvial%2C+Av.+Fluvial+Vallarta+63%2C+Las+Gaviotas%2C+Puerto+Vallarta" target="_blank" rel="noopener">📍 La Comer</a></div></div></li>
+        <li><label class="check-hit"><input type="checkbox" id="s4" aria-label="Strawberry jam"></label><div class="item-body"><label class="item-main" for="s4"><span class="item-name">Strawberry jam</span></label><div class="qty-row" data-id="s4"><span class="qty-label">Quantity</span><button type="button" class="step-btn qty-minus" data-id="s4" aria-label="Decrease quantity of Strawberry jam">−</button><input type="text" class="qty-input" id="qty-s4" data-id="s4" value="1 jar" data-default="1 jar" aria-label="Quantity of Strawberry jam" autocomplete="off" enterkeyhint="done"><button type="button" class="step-btn qty-plus" data-id="s4" aria-label="Increase quantity of Strawberry jam">+</button><span class="edited-badge" aria-label="Quantity edited">edited</span></div><div class="item-links"><button type="button" class="cart-btn" data-id="s4" aria-pressed="false">🛒 Add to cart</button><a class="pill pill-product" href="https://www.costco.com.mx/Grocery/Grocery/Mermeladas-Mieles-y-Untables/Kirkland-Signature-Mermelada-de-Fresa-Organica-119-kg/p/421793" target="_blank" rel="noopener">🛒 View product · Kirkland organic strawberry jam 1.19 kg (Costco)</a><a class="pill pill-store" href="https://www.google.com/maps/search/?api=1&amp;query=Costco+Puerto+Vallarta%2C+Av.+Fluvial+Vallarta+134%2C+Puerto+Vallarta" target="_blank" rel="noopener">📍 Costco · Kirkland organic</a></div></div></li>
+        <li><label class="check-hit"><input type="checkbox" id="s5" aria-label="Hazelnut spread"></label><div class="item-body"><label class="item-main" for="s5"><span class="item-name">Hazelnut spread (Nutella or organic alternative)</span></label><div class="qty-row" data-id="s5"><span class="qty-label">Quantity</span><button type="button" class="step-btn qty-minus" data-id="s5" aria-label="Decrease quantity of Hazelnut spread">−</button><input type="text" class="qty-input" id="qty-s5" data-id="s5" value="1 jar" data-default="1 jar" aria-label="Quantity of Hazelnut spread" autocomplete="off" enterkeyhint="done"><button type="button" class="step-btn qty-plus" data-id="s5" aria-label="Increase quantity of Hazelnut spread">+</button><span class="edited-badge" aria-label="Quantity edited">edited</span></div><div class="item-links"><button type="button" class="cart-btn" data-id="s5" aria-pressed="false">🛒 Add to cart</button><a class="pill pill-search" href="https://www.walmart.com.mx/search?q=crema+de+avellana" target="_blank" rel="noopener">🔎 Search “crema de avellana” at Walmart</a><a class="pill pill-store" href="https://www.google.com/maps/search/?api=1&amp;query=Organic+Select%2C+Aquiles+Serd%C3%A1n+522%2C+Zona+Rom%C3%A1ntica%2C+Puerto+Vallarta" target="_blank" rel="noopener">📍 Organic Select</a><a class="pill pill-store" href="https://www.google.com/maps/search/?api=1&amp;query=La+Comer+Vallarta+Fluvial%2C+Av.+Fluvial+Vallarta+63%2C+Las+Gaviotas%2C+Puerto+Vallarta" target="_blank" rel="noopener">📍 La Comer</a></div></div></li>
+        <li><label class="check-hit"><input type="checkbox" id="s6" aria-label="Pancake mix"></label><div class="item-body"><label class="item-main" for="s6"><span class="item-name">Pancake mix</span></label><div class="qty-row" data-id="s6"><span class="qty-label">Quantity</span><button type="button" class="step-btn qty-minus" data-id="s6" aria-label="Decrease quantity of Pancake mix">−</button><input type="text" class="qty-input" id="qty-s6" data-id="s6" value="1 box" data-default="1 box" aria-label="Quantity of Pancake mix" autocomplete="off" enterkeyhint="done"><button type="button" class="step-btn qty-plus" data-id="s6" aria-label="Increase quantity of Pancake mix">+</button><span class="edited-badge" aria-label="Quantity edited">edited</span></div><div class="item-links"><button type="button" class="cart-btn" data-id="s6" aria-pressed="false">🛒 Add to cart</button><a class="pill pill-search" href="https://www.walmart.com.mx/search?q=harina+para+hot+cakes" target="_blank" rel="noopener">🔎 Search “harina para hot cakes” at Walmart</a><a class="pill pill-store" href="https://www.google.com/maps/search/?api=1&amp;query=Organic+Select%2C+Aquiles+Serd%C3%A1n+522%2C+Zona+Rom%C3%A1ntica%2C+Puerto+Vallarta" target="_blank" rel="noopener">📍 Organic Select</a><a class="pill pill-store" href="https://www.google.com/maps/search/?api=1&amp;query=Walmart%2C+Blvd.+Francisco+Medina+Ascencio+2900%2C+Puerto+Vallarta" target="_blank" rel="noopener">📍 Walmart</a></div></div></li>
       </ul>
     </section>
 
     <section class="card">
       <h2>Drinks &amp; Kitchen Basics</h2>
       <ul class="checklist">
-        <li><label class="check-hit"><input type="checkbox" id="k1" aria-label="Orange juice"></label><div class="item-body"><label class="item-main" for="k1"><span class="item-name">Orange juice</span><span class="item-qty">7–8 L (~2 gallons)</span></label><div class="item-links"><a class="pill pill-search" href="https://www.costco.com.mx/search?text=jugo%20de%20naranja" target="_blank" rel="noopener">🔎 Search “jugo de naranja” at Costco</a><a class="pill pill-store" href="https://www.google.com/maps/search/?api=1&amp;query=Costco+Puerto+Vallarta%2C+Av.+Fluvial+Vallarta+134%2C+Puerto+Vallarta" target="_blank" rel="noopener">📍 Costco</a><a class="pill pill-store" href="https://www.google.com/maps/search/?api=1&amp;query=La+Comer+Vallarta+Fluvial%2C+Av.+Fluvial+Vallarta+63%2C+Las+Gaviotas%2C+Puerto+Vallarta" target="_blank" rel="noopener">📍 La Comer</a></div></div></li>
-        <li><label class="check-hit"><input type="checkbox" id="k2" aria-label="Purified drinking water"></label><div class="item-body"><label class="item-main" for="k2"><span class="item-name">Purified drinking water</span><span class="item-qty">Large jugs</span></label><div class="item-links"><a class="pill pill-search" href="https://www.walmart.com.mx/search?q=garrafon+de+agua" target="_blank" rel="noopener">🔎 Search “garrafón de agua” at Walmart</a><a class="pill pill-store" href="https://www.google.com/maps/search/?api=1&amp;query=Walmart%2C+Blvd.+Francisco+Medina+Ascencio+2900%2C+Puerto+Vallarta" target="_blank" rel="noopener">📍 Walmart</a><a class="pill pill-store" href="https://www.google.com/maps/search/?api=1&amp;query=La+Comer+Vallarta+Fluvial%2C+Av.+Fluvial+Vallarta+63%2C+Las+Gaviotas%2C+Puerto+Vallarta" target="_blank" rel="noopener">📍 La Comer</a></div></div></li>
-        <li><label class="check-hit"><input type="checkbox" id="k3" aria-label="Ice"></label><div class="item-body"><label class="item-main" for="k3"><span class="item-name">Ice</span><span class="item-qty">5–6 bags</span></label><div class="item-links"><a class="pill pill-search" href="https://www.walmart.com.mx/search?q=hielo" target="_blank" rel="noopener">🔎 Search “hielo” at Walmart</a><a class="pill pill-store" href="https://www.google.com/maps/search/?api=1&amp;query=Walmart%2C+Blvd.+Francisco+Medina+Ascencio+2900%2C+Puerto+Vallarta" target="_blank" rel="noopener">📍 Walmart</a><a class="pill pill-store" href="https://www.google.com/maps/search/?api=1&amp;query=La+Comer+Vallarta+Fluvial%2C+Av.+Fluvial+Vallarta+63%2C+Las+Gaviotas%2C+Puerto+Vallarta" target="_blank" rel="noopener">📍 La Comer</a></div></div></li>
-        <li><label class="check-hit"><input type="checkbox" id="k4" aria-label="Extra virgin olive oil"></label><div class="item-body"><label class="item-main" for="k4"><span class="item-name">Extra virgin olive oil</span><span class="item-qty">1 bottle</span></label><div class="item-links"><a class="pill pill-product" href="https://www.costco.com.mx/Grocery/Grocery/Kirkland-Signature/Kirkland-Signature-Aceite-de-Oliva-Organico-2-l/p/634856" target="_blank" rel="noopener">🛒 View product · Kirkland organic olive oil 2 L (Costco)</a><a class="pill pill-store" href="https://www.google.com/maps/search/?api=1&amp;query=Costco+Puerto+Vallarta%2C+Av.+Fluvial+Vallarta+134%2C+Puerto+Vallarta" target="_blank" rel="noopener">📍 Costco · Kirkland organic</a><a class="pill pill-store" href="https://www.google.com/maps/search/?api=1&amp;query=La+Comer+Vallarta+Fluvial%2C+Av.+Fluvial+Vallarta+63%2C+Las+Gaviotas%2C+Puerto+Vallarta" target="_blank" rel="noopener">📍 La Comer · Carbonell</a></div></div></li>
-        <li><label class="check-hit"><input type="checkbox" id="k5" aria-label="Sea salt, black pepper, oregano, garlic and chicken bouillon"></label><div class="item-body"><label class="item-main" for="k5"><span class="item-name">Sea salt, black pepper, oregano, garlic &amp; chicken bouillon</span><span class="item-qty">Check what's already at the penthouse</span></label><div class="item-links"><a class="pill pill-product" href="https://www.walmart.com.mx/ip/Ajo-Organico-Marketside-120-g/00750179161463" target="_blank" rel="noopener">🛒 View product · Marketside organic garlic (Walmart)</a><a class="pill pill-product" href="https://www.walmart.com.mx/ip/Caldo-de-pollo-Aires-de-Campo-organico-800-ml/00750221983520" target="_blank" rel="noopener">🛒 View product · Aires de Campo organic chicken broth (Walmart)</a><a class="pill pill-store" href="https://www.google.com/maps/search/?api=1&amp;query=La+Comer+Vallarta+Fluvial%2C+Av.+Fluvial+Vallarta+63%2C+Las+Gaviotas%2C+Puerto+Vallarta" target="_blank" rel="noopener">📍 La Comer</a><a class="pill pill-store" href="https://www.google.com/maps/search/?api=1&amp;query=Walmart%2C+Blvd.+Francisco+Medina+Ascencio+2900%2C+Puerto+Vallarta" target="_blank" rel="noopener">📍 Walmart</a></div></div></li>
+        <li><label class="check-hit"><input type="checkbox" id="k1" aria-label="Orange juice"></label><div class="item-body"><label class="item-main" for="k1"><span class="item-name">Orange juice</span></label><div class="qty-row" data-id="k1"><span class="qty-label">Quantity</span><button type="button" class="step-btn qty-minus" data-id="k1" aria-label="Decrease quantity of Orange juice">−</button><input type="text" class="qty-input" id="qty-k1" data-id="k1" value="7–8 L (~2 gallons)" data-default="7–8 L (~2 gallons)" aria-label="Quantity of Orange juice" autocomplete="off" enterkeyhint="done"><button type="button" class="step-btn qty-plus" data-id="k1" aria-label="Increase quantity of Orange juice">+</button><span class="edited-badge" aria-label="Quantity edited">edited</span></div><div class="item-links"><button type="button" class="cart-btn" data-id="k1" aria-pressed="false">🛒 Add to cart</button><a class="pill pill-search" href="https://www.costco.com.mx/search?text=jugo%20de%20naranja" target="_blank" rel="noopener">🔎 Search “jugo de naranja” at Costco</a><a class="pill pill-store" href="https://www.google.com/maps/search/?api=1&amp;query=Costco+Puerto+Vallarta%2C+Av.+Fluvial+Vallarta+134%2C+Puerto+Vallarta" target="_blank" rel="noopener">📍 Costco</a><a class="pill pill-store" href="https://www.google.com/maps/search/?api=1&amp;query=La+Comer+Vallarta+Fluvial%2C+Av.+Fluvial+Vallarta+63%2C+Las+Gaviotas%2C+Puerto+Vallarta" target="_blank" rel="noopener">📍 La Comer</a></div></div></li>
+        <li><label class="check-hit"><input type="checkbox" id="k2" aria-label="Purified drinking water"></label><div class="item-body"><label class="item-main" for="k2"><span class="item-name">Purified drinking water</span></label><div class="qty-row" data-id="k2"><span class="qty-label">Quantity</span><button type="button" class="step-btn qty-minus" data-id="k2" aria-label="Decrease quantity of Purified drinking water">−</button><input type="text" class="qty-input" id="qty-k2" data-id="k2" value="Large jugs" data-default="Large jugs" aria-label="Quantity of Purified drinking water" autocomplete="off" enterkeyhint="done"><button type="button" class="step-btn qty-plus" data-id="k2" aria-label="Increase quantity of Purified drinking water">+</button><span class="edited-badge" aria-label="Quantity edited">edited</span></div><div class="item-links"><button type="button" class="cart-btn" data-id="k2" aria-pressed="false">🛒 Add to cart</button><a class="pill pill-search" href="https://www.walmart.com.mx/search?q=garrafon+de+agua" target="_blank" rel="noopener">🔎 Search “garrafón de agua” at Walmart</a><a class="pill pill-store" href="https://www.google.com/maps/search/?api=1&amp;query=Walmart%2C+Blvd.+Francisco+Medina+Ascencio+2900%2C+Puerto+Vallarta" target="_blank" rel="noopener">📍 Walmart</a><a class="pill pill-store" href="https://www.google.com/maps/search/?api=1&amp;query=La+Comer+Vallarta+Fluvial%2C+Av.+Fluvial+Vallarta+63%2C+Las+Gaviotas%2C+Puerto+Vallarta" target="_blank" rel="noopener">📍 La Comer</a></div></div></li>
+        <li><label class="check-hit"><input type="checkbox" id="k3" aria-label="Ice"></label><div class="item-body"><label class="item-main" for="k3"><span class="item-name">Ice</span></label><div class="qty-row" data-id="k3"><span class="qty-label">Quantity</span><button type="button" class="step-btn qty-minus" data-id="k3" aria-label="Decrease quantity of Ice">−</button><input type="text" class="qty-input" id="qty-k3" data-id="k3" value="5–6 bags" data-default="5–6 bags" aria-label="Quantity of Ice" autocomplete="off" enterkeyhint="done"><button type="button" class="step-btn qty-plus" data-id="k3" aria-label="Increase quantity of Ice">+</button><span class="edited-badge" aria-label="Quantity edited">edited</span></div><div class="item-links"><button type="button" class="cart-btn" data-id="k3" aria-pressed="false">🛒 Add to cart</button><a class="pill pill-search" href="https://www.walmart.com.mx/search?q=hielo" target="_blank" rel="noopener">🔎 Search “hielo” at Walmart</a><a class="pill pill-store" href="https://www.google.com/maps/search/?api=1&amp;query=Walmart%2C+Blvd.+Francisco+Medina+Ascencio+2900%2C+Puerto+Vallarta" target="_blank" rel="noopener">📍 Walmart</a><a class="pill pill-store" href="https://www.google.com/maps/search/?api=1&amp;query=La+Comer+Vallarta+Fluvial%2C+Av.+Fluvial+Vallarta+63%2C+Las+Gaviotas%2C+Puerto+Vallarta" target="_blank" rel="noopener">📍 La Comer</a></div></div></li>
+        <li><label class="check-hit"><input type="checkbox" id="k4" aria-label="Extra virgin olive oil"></label><div class="item-body"><label class="item-main" for="k4"><span class="item-name">Extra virgin olive oil</span></label><div class="qty-row" data-id="k4"><span class="qty-label">Quantity</span><button type="button" class="step-btn qty-minus" data-id="k4" aria-label="Decrease quantity of Extra virgin olive oil">−</button><input type="text" class="qty-input" id="qty-k4" data-id="k4" value="1 bottle" data-default="1 bottle" aria-label="Quantity of Extra virgin olive oil" autocomplete="off" enterkeyhint="done"><button type="button" class="step-btn qty-plus" data-id="k4" aria-label="Increase quantity of Extra virgin olive oil">+</button><span class="edited-badge" aria-label="Quantity edited">edited</span></div><div class="item-links"><button type="button" class="cart-btn" data-id="k4" aria-pressed="false">🛒 Add to cart</button><a class="pill pill-product" href="https://www.costco.com.mx/Grocery/Grocery/Kirkland-Signature/Kirkland-Signature-Aceite-de-Oliva-Organico-2-l/p/634856" target="_blank" rel="noopener">🛒 View product · Kirkland organic olive oil 2 L (Costco)</a><a class="pill pill-store" href="https://www.google.com/maps/search/?api=1&amp;query=Costco+Puerto+Vallarta%2C+Av.+Fluvial+Vallarta+134%2C+Puerto+Vallarta" target="_blank" rel="noopener">📍 Costco · Kirkland organic</a><a class="pill pill-store" href="https://www.google.com/maps/search/?api=1&amp;query=La+Comer+Vallarta+Fluvial%2C+Av.+Fluvial+Vallarta+63%2C+Las+Gaviotas%2C+Puerto+Vallarta" target="_blank" rel="noopener">📍 La Comer · Carbonell</a></div></div></li>
+        <li><label class="check-hit"><input type="checkbox" id="k5" aria-label="Sea salt, black pepper, oregano, garlic and chicken bouillon"></label><div class="item-body"><label class="item-main" for="k5"><span class="item-name">Sea salt, black pepper, oregano, garlic &amp; chicken bouillon</span></label><div class="qty-row" data-id="k5"><span class="qty-label">Quantity</span><button type="button" class="step-btn qty-minus" data-id="k5" aria-label="Decrease quantity of Sea salt, black pepper, oregano, garlic and chicken bouillon">−</button><input type="text" class="qty-input" id="qty-k5" data-id="k5" value="Check what's already at the penthouse" data-default="Check what's already at the penthouse" aria-label="Quantity of Sea salt, black pepper, oregano, garlic and chicken bouillon" autocomplete="off" enterkeyhint="done"><button type="button" class="step-btn qty-plus" data-id="k5" aria-label="Increase quantity of Sea salt, black pepper, oregano, garlic and chicken bouillon">+</button><span class="edited-badge" aria-label="Quantity edited">edited</span></div><div class="item-links"><button type="button" class="cart-btn" data-id="k5" aria-pressed="false">🛒 Add to cart</button><a class="pill pill-product" href="https://www.walmart.com.mx/ip/Ajo-Organico-Marketside-120-g/00750179161463" target="_blank" rel="noopener">🛒 View product · Marketside organic garlic (Walmart)</a><a class="pill pill-product" href="https://www.walmart.com.mx/ip/Caldo-de-pollo-Aires-de-Campo-organico-800-ml/00750221983520" target="_blank" rel="noopener">🛒 View product · Aires de Campo organic chicken broth (Walmart)</a><a class="pill pill-store" href="https://www.google.com/maps/search/?api=1&amp;query=La+Comer+Vallarta+Fluvial%2C+Av.+Fluvial+Vallarta+63%2C+Las+Gaviotas%2C+Puerto+Vallarta" target="_blank" rel="noopener">📍 La Comer</a><a class="pill pill-store" href="https://www.google.com/maps/search/?api=1&amp;query=Walmart%2C+Blvd.+Francisco+Medina+Ascencio+2900%2C+Puerto+Vallarta" target="_blank" rel="noopener">📍 Walmart</a></div></div></li>
       </ul>
     </section>
   </div>
 
+
+  <div class="drawer-overlay" id="drawerOverlay"></div>
+  <aside class="cart-drawer" id="cartDrawer" role="dialog" aria-modal="true" aria-labelledby="cartTitle" aria-hidden="true">
+    <div class="drawer-head">
+      <h2 id="cartTitle">🛒 Shopping Cart (<span id="drawerCount">0</span>)</h2>
+      <button type="button" class="drawer-close" id="cartCloseBtn" aria-label="Close cart">✕</button>
+    </div>
+    <div class="drawer-body">
+      <p class="cart-note">Items stay saved in this browser's cart. To place your order online, tap any item's store link to add it to your Walmart, Chedraui, or Costco cart (stay signed in on the store's site so items stay in their cart).</p>
+      <p class="cart-empty" id="cartEmpty">Your cart is empty. Tap “🛒 Add to cart” on any item in the list.</p>
+      <ul class="cart-list" id="cartList"></ul>
+    </div>
+    <div class="drawer-foot">
+      <button type="button" class="primary" id="copyOrderBtn">📋 Copy order list</button>
+      <button type="button" id="shareLinkBtn">🔗 Share link with edits</button>
+      <button type="button" class="danger" id="clearCartBtn">Clear cart</button>
+      <p class="drawer-status" id="drawerStatus" aria-live="polite"></p>
+    </div>
+  </aside>
+
   <script>
     const KEY = 'pv-grocery-list-2026';
-    const saved = JSON.parse(localStorage.getItem(KEY) || '{}');
+    const QTY_KEY = 'pv-grocery-qty-2026';
+    const CART_KEY = 'pv-grocery-cart-2026';
+
+    function lsGet(k, fallback) {
+      try { const v = JSON.parse(localStorage.getItem(k) || 'null'); return v == null ? fallback : v; } catch (e) { return fallback; }
+    }
+    function lsSet(k, v) { try { localStorage.setItem(k, JSON.stringify(v)); } catch (e) {} }
+    function lsDel(k) { try { localStorage.removeItem(k); } catch (e) {} }
+
+    const saved = lsGet(KEY, {}) || {};
+    let qtyState = lsGet(QTY_KEY, {}) || {};
+    let cartState = lsGet(CART_KEY, []) || [];
+    if (typeof qtyState !== 'object' || Array.isArray(qtyState)) qtyState = {};
+    if (!Array.isArray(cartState)) cartState = [];
+
     const boxes = () => Array.from(document.querySelectorAll('ul.checklist input[type="checkbox"]'));
+    const items = boxes().map(cb => {
+      const li = cb.closest('li');
+      const section = li.closest('section');
+      const h2 = section ? section.querySelector('h2') : null;
+      const input = li.querySelector('.qty-input');
+      return {
+        id: cb.id,
+        cb,
+        li,
+        name: (li.querySelector('.item-name') || {}).textContent || cb.getAttribute('aria-label') || cb.id,
+        category: h2 ? h2.textContent.trim() : '',
+        input,
+        row: li.querySelector('.qty-row'),
+        def: input ? input.getAttribute('data-default') : '',
+        cartBtn: li.querySelector('.cart-btn'),
+        links: Array.from(li.querySelectorAll('.item-links a.pill')).filter(a => !a.classList.contains('pill-store'))
+      };
+    });
+    const byId = {};
+    items.forEach(it => { byId[it.id] = it; });
+    const order = items.map(it => it.id);
+
+    /* ---------- Checks ---------- */
     function updateProgress() {
       const all = boxes();
       const done = all.filter(cb => cb.checked).length;
@@ -492,19 +795,330 @@
       cb.addEventListener('change', () => {
         cb.closest('li').classList.toggle('checked', cb.checked);
         saved[cb.id] = cb.checked;
-        localStorage.setItem(KEY, JSON.stringify(saved));
+        lsSet(KEY, saved);
         updateProgress();
       });
     });
-    function resetChecks() {
-      localStorage.removeItem(KEY);
+
+    /* ---------- Quantities ---------- */
+    function currentQty(it) { return it.input.value; }
+    function refreshEdited(it) {
+      it.row.classList.toggle('is-edited', it.input.value.trim() !== it.def.trim());
+    }
+    function setQty(id, value, persist) {
+      const it = byId[id];
+      if (!it) return;
+      if (it.input.value !== value) it.input.value = value;
+      if (value.trim() === it.def.trim()) delete qtyState[id]; else qtyState[id] = value;
+      refreshEdited(it);
+      const d = document.querySelector('.cart-qty-input[data-id="' + id + '"]');
+      if (d && d !== document.activeElement && d.value !== value) d.value = value;
+      if (d) d.closest('.qty-row').classList.toggle('is-edited', value.trim() !== it.def.trim());
+      if (persist !== false) lsSet(QTY_KEY, qtyState);
+    }
+    // Step the primary number (and the upper end of a leading range) without corrupting the rest.
+    function stepQtyText(text, dir) {
+      const src = String(text == null ? '' : text);
+      const lead = /^(\s*)(\d+(?:[.,]\d+)?)(?:(\s*[–—-]\s*)(\d+(?:[.,]\d+)?))?/;
+      const m = lead.exec(src);
+      if (!m) {
+        // No leading number: step the first number anywhere, or start from 0/1 if none.
+        const any = /(\d+(?:[.,]\d+)?)/.exec(src);
+        if (!any) {
+          if (!src.trim()) return dir > 0 ? '1' : '0';
+          return dir > 0 ? '1 ' + src.trim() : src;
+        }
+        const n = parseFloat(any[1].replace(',', '.'));
+        const dec = /[.,]/.test(any[1]);
+        const step = dec ? 0.5 : 1;
+        const v = Math.max(0, round3(n + dir * step));
+        return src.slice(0, any.index) + fmt(v, dec) + src.slice(any.index + any[1].length);
+      }
+      const a = parseFloat(m[2].replace(',', '.'));
+      const hasUpper = m[4] !== undefined;
+      const b = hasUpper ? parseFloat(m[4].replace(',', '.')) : null;
+      const dec = /[.,]/.test(m[2]) || (hasUpper && /[.,]/.test(m[4]));
+      const rest = src.slice(m[0].length);
+      const grams = /^\s*g\b/.test(rest);
+      const step = dec ? 0.5 : (grams && a >= 50 ? 50 : 1);
+      if (!isFinite(a) || (hasUpper && !isFinite(b))) return src;
+      const na = Math.max(0, round3(a + dir * step));
+      let out = m[1] + fmt(na, /[.,]/.test(m[2]));
+      if (hasUpper) {
+        const nb = Math.max(na, round3(b + dir * step));
+        out += m[3] + fmt(nb, /[.,]/.test(m[4]));
+        out += src.slice(m[0].length);
+      } else {
+        out += src.slice(m[0].length);
+        if (m[3] && m[4] === undefined) out = m[1] + fmt(na, /[.,]/.test(m[2])) + src.slice(m[1].length + m[2].length);
+      }
+      return out;
+    }
+    function round3(n) { return Math.round(n * 1000) / 1000; }
+    function fmt(n, dec) {
+      if (!isFinite(n)) return '0';
+      if (Number.isInteger(n)) return String(n);
+      return String(n);
+    }
+    function stepItem(id, dir) {
+      const it = byId[id];
+      if (!it) return;
+      setQty(id, stepQtyText(it.input.value, dir));
+    }
+
+    items.forEach(it => {
+      if (Object.prototype.hasOwnProperty.call(qtyState, it.id) && typeof qtyState[it.id] === 'string') {
+        it.input.value = qtyState[it.id];
+      }
+      refreshEdited(it);
+      it.input.addEventListener('input', () => setQty(it.id, it.input.value));
+      it.input.addEventListener('change', () => setQty(it.id, it.input.value));
+      it.input.addEventListener('keydown', e => { if (e.key === 'Enter') { e.preventDefault(); it.input.blur(); } });
+    });
+    document.querySelectorAll('.qty-minus').forEach(b => b.addEventListener('click', () => stepItem(b.getAttribute('data-id'), -1)));
+    document.querySelectorAll('.qty-plus').forEach(b => b.addEventListener('click', () => stepItem(b.getAttribute('data-id'), 1)));
+
+    /* ---------- Cart ---------- */
+    function inCart(id) { return cartState.indexOf(id) !== -1; }
+    function refreshCartButtons() {
+      items.forEach(it => {
+        const on = inCart(it.id);
+        it.cartBtn.classList.toggle('in-cart', on);
+        it.cartBtn.setAttribute('aria-pressed', on ? 'true' : 'false');
+        it.cartBtn.textContent = on ? '✓ In cart' : '🛒 Add to cart';
+        it.li.classList.toggle('in-cart', on);
+      });
+      document.getElementById('cartCount').textContent = String(cartState.length);
+      document.getElementById('drawerCount').textContent = String(cartState.length);
+    }
+    function toggleCart(id) {
+      if (!byId[id]) return;
+      if (inCart(id)) cartState = cartState.filter(x => x !== id);
+      else { cartState.push(id); cartState.sort((a, b) => order.indexOf(a) - order.indexOf(b)); }
+      lsSet(CART_KEY, cartState);
+      refreshCartButtons();
+      if (drawerIsOpen()) renderDrawer();
+    }
+    items.forEach(it => it.cartBtn.addEventListener('click', () => toggleCart(it.id)));
+
+    const drawer = document.getElementById('cartDrawer');
+    const overlay = document.getElementById('drawerOverlay');
+    function drawerIsOpen() { return drawer.classList.contains('open'); }
+    function openDrawer() {
+      renderDrawer();
+      drawer.classList.add('open');
+      overlay.classList.add('open');
+      drawer.setAttribute('aria-hidden', 'false');
+      document.body.classList.add('drawer-open');
+      document.getElementById('cartCloseBtn').focus();
+    }
+    function closeDrawer() {
+      drawer.classList.remove('open');
+      overlay.classList.remove('open');
+      drawer.setAttribute('aria-hidden', 'true');
+      document.body.classList.remove('drawer-open');
+      document.getElementById('cartOpenBtn').focus();
+    }
+    document.getElementById('cartOpenBtn').addEventListener('click', openDrawer);
+    document.getElementById('cartCloseBtn').addEventListener('click', closeDrawer);
+    overlay.addEventListener('click', closeDrawer);
+    document.addEventListener('keydown', e => { if (e.key === 'Escape' && drawerIsOpen()) closeDrawer(); });
+
+    function el(tag, cls, text) {
+      const n = document.createElement(tag);
+      if (cls) n.className = cls;
+      if (text != null) n.textContent = text;
+      return n;
+    }
+    function renderDrawer() {
+      const list = document.getElementById('cartList');
+      list.textContent = '';
+      const ids = cartState.filter(id => byId[id]);
+      document.getElementById('cartEmpty').style.display = ids.length ? 'none' : 'block';
+      ids.forEach(id => {
+        const it = byId[id];
+        const li = el('li', 'cart-item');
+        const head = el('div', 'cart-item-head');
+        const nm = el('div', 'cart-item-name');
+        if (it.category) nm.appendChild(el('span', 'cart-item-cat', it.category));
+        nm.appendChild(document.createTextNode(it.name));
+        head.appendChild(nm);
+        const rm = el('button', 'remove-btn', 'Remove');
+        rm.type = 'button';
+        rm.setAttribute('aria-label', 'Remove ' + it.name + ' from cart');
+        rm.addEventListener('click', () => toggleCart(id));
+        head.appendChild(rm);
+        li.appendChild(head);
+
+        const row = el('div', 'qty-row');
+        if (it.input.value.trim() !== it.def.trim()) row.classList.add('is-edited');
+        const minus = el('button', 'step-btn', '−'); minus.type = 'button';
+        minus.setAttribute('aria-label', 'Decrease quantity of ' + it.name);
+        minus.addEventListener('click', () => stepItem(id, -1));
+        const inp = el('input', 'qty-input cart-qty-input');
+        inp.type = 'text';
+        inp.value = it.input.value;
+        inp.setAttribute('data-id', id);
+        inp.setAttribute('aria-label', 'Quantity of ' + it.name);
+        inp.setAttribute('autocomplete', 'off');
+        inp.addEventListener('input', () => setQty(id, inp.value));
+        const plus = el('button', 'step-btn', '+'); plus.type = 'button';
+        plus.setAttribute('aria-label', 'Increase quantity of ' + it.name);
+        plus.addEventListener('click', () => stepItem(id, 1));
+        row.appendChild(minus); row.appendChild(inp); row.appendChild(plus);
+        row.appendChild(el('span', 'edited-badge', 'edited'));
+        li.appendChild(row);
+
+        if (it.links.length) {
+          const links = el('div', 'item-links');
+          it.links.forEach(a => {
+            const c = a.cloneNode(true);
+            links.appendChild(c);
+          });
+          li.appendChild(links);
+        }
+        list.appendChild(li);
+      });
+    }
+
+    /* ---------- Copy / share ---------- */
+    function status(msg) {
+      const s = document.getElementById('drawerStatus');
+      s.textContent = msg;
+      clearTimeout(status._t);
+      status._t = setTimeout(() => { s.textContent = ''; }, 3500);
+    }
+    function copyText(text) {
+      if (navigator.clipboard && window.isSecureContext) {
+        return navigator.clipboard.writeText(text).catch(() => legacyCopy(text));
+      }
+      return legacyCopy(text);
+    }
+    function legacyCopy(text) {
+      return new Promise((resolve, reject) => {
+        const ta = document.createElement('textarea');
+        ta.value = text;
+        ta.setAttribute('readonly', '');
+        ta.style.position = 'fixed';
+        ta.style.opacity = '0';
+        document.body.appendChild(ta);
+        ta.select();
+        let ok = false;
+        try { ok = document.execCommand('copy'); } catch (e) { ok = false; }
+        document.body.removeChild(ta);
+        ok ? resolve() : reject(new Error('copy failed'));
+      });
+    }
+    function orderText() {
+      const ids = cartState.filter(id => byId[id]);
+      const lines = ['Puerto Vallarta grocery order (' + ids.length + ' item' + (ids.length === 1 ? '' : 's') + ')'];
+      let cat = null;
+      ids.forEach(id => {
+        const it = byId[id];
+        if (it.category !== cat) { cat = it.category; lines.push(''); lines.push(cat + ':'); }
+        lines.push('- ' + it.name + ': ' + it.input.value.trim());
+      });
+      return lines.join('\n');
+    }
+    document.getElementById('copyOrderBtn').addEventListener('click', () => {
+      if (!cartState.length) { status('Your cart is empty.'); return; }
+      copyText(orderText()).then(() => status('Copied!'), () => status('Could not copy. Please copy manually.'));
+    });
+
+    function b64urlEncode(str) {
+      const bytes = new TextEncoder().encode(str);
+      let bin = '';
+      bytes.forEach(b => { bin += String.fromCharCode(b); });
+      return btoa(bin).replace(/\+/g, '-').replace(/\//g, '_').replace(/=+$/, '');
+    }
+    function b64urlDecode(str) {
+      let b = str.replace(/-/g, '+').replace(/_/g, '/');
+      while (b.length % 4) b += '=';
+      const bin = atob(b);
+      const bytes = new Uint8Array(bin.length);
+      for (let i = 0; i < bin.length; i++) bytes[i] = bin.charCodeAt(i);
+      return new TextDecoder().decode(bytes);
+    }
+    function shareUrl() {
+      const q = {};
+      order.forEach(id => { if (Object.prototype.hasOwnProperty.call(qtyState, id)) q[id] = qtyState[id]; });
+      const payload = { v: 1, q: q, c: cartState.filter(id => byId[id]) };
+      return location.origin + location.pathname + '#s=' + b64urlEncode(JSON.stringify(payload));
+    }
+    document.getElementById('shareLinkBtn').addEventListener('click', () => {
+      const url = shareUrl();
+      copyText(url).then(() => status('Link copied! Send it back to share these edits.'),
+        () => { window.prompt('Copy this link:', url); });
+    });
+
+    function applySharedHash() {
+      const h = location.hash || '';
+      const m = /^#s=([A-Za-z0-9\-_]+)$/.exec(h);
+      if (!m) return false;
+      try {
+        const data = JSON.parse(b64urlDecode(m[1]));
+        if (!data || typeof data !== 'object') return false;
+        qtyState = {};
+        const q = data.q && typeof data.q === 'object' ? data.q : {};
+        items.forEach(it => {
+          const v = Object.prototype.hasOwnProperty.call(q, it.id) && typeof q[it.id] === 'string' ? q[it.id] : it.def;
+          it.input.value = v;
+          setQty(it.id, v, false);
+        });
+        lsSet(QTY_KEY, qtyState);
+        cartState = Array.isArray(data.c) ? data.c.filter(id => byId[id]) : [];
+        cartState = order.filter(id => cartState.indexOf(id) !== -1);
+        lsSet(CART_KEY, cartState);
+        const nEdited = Object.keys(qtyState).length;
+        const note = document.getElementById('sharedNote');
+        note.textContent = 'Loaded shared edits: ' + nEdited + ' edited quantit' + (nEdited === 1 ? 'y' : 'ies') + ', ' + cartState.length + ' item' + (cartState.length === 1 ? '' : 's') + ' in cart. Changes you make here stay saved in this browser.';
+        note.classList.add('show');
+        // Drop the hash so later reloads use this browser's saved state (including newer edits).
+        try { history.replaceState(null, '', location.pathname + location.search); } catch (e) {}
+        return true;
+      } catch (e) {
+        return false;
+      }
+    }
+
+    document.getElementById('clearCartBtn').addEventListener('click', () => {
+      if (!cartState.length) { status('Your cart is already empty.'); return; }
+      if (!confirm('Clear all items from the cart? Quantities and checkmarks will stay as they are.')) return;
+      cartState = [];
+      lsSet(CART_KEY, cartState);
+      refreshCartButtons();
+      renderDrawer();
+      status('Cart cleared.');
+    });
+
+    /* ---------- Reset ---------- */
+    function resetAll() {
+      if (!confirm('Reset everything? This clears all checkmarks, restores the original quantities, and empties the cart.')) return;
+      lsDel(KEY);
+      lsDel(QTY_KEY);
+      lsDel(CART_KEY);
       boxes().forEach(cb => {
         cb.checked = false;
         cb.closest('li').classList.remove('checked');
       });
       for (const k in saved) delete saved[k];
+      qtyState = {};
+      items.forEach(it => { it.input.value = it.def; refreshEdited(it); });
+      cartState = [];
+      refreshCartButtons();
+      if (drawerIsOpen()) renderDrawer();
+      document.getElementById('sharedNote').classList.remove('show');
+      if (/^#s=/.test(location.hash)) {
+        try { history.replaceState(null, '', location.pathname + location.search); } catch (e) {}
+      }
       updateProgress();
     }
+
+    window.addEventListener('hashchange', () => { if (applySharedHash()) { refreshCartButtons(); if (drawerIsOpen()) renderDrawer(); } });
+    applySharedHash();
+    // Drop stale ids that no longer exist
+    cartState = order.filter(id => cartState.indexOf(id) !== -1);
+    refreshCartButtons();
     updateProgress();
   </script>
 </body>
