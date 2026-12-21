@@ -515,7 +515,47 @@
     }
     body.drawer-open { overflow: hidden; }
     /* Store links live in the Cart drawer only; kept hidden on the main list as the data source. */
-    ul.checklist .item-links a.pill { display: none !important; }
+    ul.checklist .item-links > a.pill { display: none !important; }
+    .store-actions { display: flex; flex-direction: column; gap: 6px; margin-top: 8px; }
+    .store-action {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      padding: 4px 0;
+      min-width: 0;
+    }
+    .store-action a.pill {
+      display: inline-flex !important;
+      min-height: 40px;
+      padding: 8px 14px;
+      font-size: 0.95rem;
+      font-weight: 700;
+      white-space: nowrap;
+      min-width: 0;
+    }
+    .store-action a.pill-search {
+      color: var(--accent);
+      background: var(--accent-soft);
+      border: 1px solid #99f6e4;
+    }
+    .store-add-btn {
+      flex-shrink: 0;
+      min-height: 40px;
+      min-width: 112px;
+      justify-content: center;
+    }
+    .cart-store-group { margin: 0 0 14px; }
+    .cart-store-head {
+      display: flex;
+      align-items: center;
+      gap: 6px;
+      margin: 4px 2px 6px;
+      font-size: 1rem;
+      font-weight: 800;
+      color: var(--accent);
+    }
+    .cart-store-head .cart-store-count { font-weight: 600; color: var(--muted); font-size: 0.9rem; }
     .cart-item .store-links { margin-top: 8px; gap: 8px; }
     .cart-item .store-links .store-links-label {
       flex-basis: 100%;
@@ -563,7 +603,7 @@
       .topbar { position: static; }
       .actions, .progress-row { display: none; }
       .card { box-shadow: none; break-inside: avoid; }
-      .step-btn, .edited-badge, .cart-btn, .drawer-overlay, .cart-drawer, .shared-note, .qty-label { display: none !important; }
+      .step-btn, .edited-badge, .cart-btn, .store-add-btn, .drawer-overlay, .cart-drawer, .shared-note, .qty-label { display: none !important; }
       .qty-row.is-edited .edited-badge { display: none !important; }
       .qty-input { border: none; background: transparent; padding: 0; min-height: 0; font-size: 1rem; font-weight: 700; }
       .pill { border-color: #ccc; }
@@ -647,7 +687,7 @@
           <a class="pill pill-map" href="https://www.google.com/maps/search/?api=1&amp;query=Mercado+Ollin%2C+L%C3%A1zaro+C%C3%A1rdenas+205%2C+Zona+Rom%C3%A1ntica%2C+Puerto+Vallarta" target="_blank" rel="noopener">📍 Map</a>
         </li>
       </ul>
-      <p class="legend">Store links are in the <strong>🛒 Cart</strong>: add an item to the cart, then open the cart to tap that item's store (for example <strong>🛒 Walmart</strong> or <strong>🛒 Chedraui</strong>) or a blue <strong>📍</strong> pill to open the supermarket's location in Google Maps. Supermarket addresses and map pins are listed above. Online catalogs show what each chain carries nationally and don't guarantee stock at the Puerto Vallarta store. Tap a quantity to type a new amount, or use <strong>−</strong> / <strong>+</strong>. Tap <strong>🛒 Add to cart</strong> to collect items for the online order; quantities and cart stay saved in this browser.</p>
+      <p class="legend">Under each item, every supermarket where you can buy it has its own row: tap <strong>🛒 Walmart</strong>, <strong>🛒 Chedraui</strong>, <strong>🛒 Costco</strong>… to open that store's product or search page, then tap <strong>+ Add to cart</strong> on the right to add the item for that store. Open <strong>🛒 Cart</strong> to see your items grouped by supermarket. Online catalogs show what each chain carries nationally and don't guarantee stock at the Puerto Vallarta store. Tap a quantity to type a new amount, or use <strong>−</strong> / <strong>+</strong>. Quantities and cart stay saved in this browser.</p>
     </section>
 
     <section class="card">
@@ -752,8 +792,8 @@
       <button type="button" class="drawer-close" id="cartCloseBtn" aria-label="Close cart">✕</button>
     </div>
     <div class="drawer-body">
-      <p class="cart-note">Items stay saved in this browser's cart. To place your order online, tap the 🛒 store pill under each item to open it at that store and add it to that store's cart (stay signed in on the store's site so items stay in their cart).</p>
-      <p class="cart-empty" id="cartEmpty">Your cart is empty. Tap “🛒 Add to cart” on any item in the list.</p>
+      <p class="cart-note">Your cart is grouped by supermarket and stays saved in this browser. Tap an item's 🛒 store link to open it at that store and add it to that store's cart (stay signed in on the store's site so items stay in their cart). Use <strong>Copy order list</strong> to copy everything grouped by store.</p>
+      <p class="cart-empty" id="cartEmpty">Your cart is empty. Tap “+ Add to cart” next to a store under any item in the list.</p>
       <ul class="cart-list" id="cartList"></ul>
     </div>
     <div class="drawer-foot">
@@ -801,6 +841,90 @@
         mapLinks: Array.from(li.querySelectorAll('.item-links a.pill-store'))
       };
     });
+    /* Store links: label = icon + supermarket name only, one row per store. */
+    const STORE_BY_HOST = [
+      [/walmart\.com\.mx$/, 'Walmart'],
+      [/chedraui\.com\.mx$/, 'Chedraui'],
+      [/costco\.com\.mx$/, 'Costco'],
+      [/soriana\.com$/, 'Soriana'],
+      [/heb\.com\.mx$/, 'H-E-B']
+    ];
+    function onlineStoreName(a) {
+      let host = '';
+      try { host = new URL(a.getAttribute('href'), location.href).hostname.replace(/^www\./, ''); } catch (e) {}
+      for (const [re, name] of STORE_BY_HOST) if (re.test(host)) return name;
+      const t = a.textContent || '';
+      const mm = /\(([^)]+)\)\s*$/.exec(t);
+      return mm ? mm[1].trim() : (host || 'Store');
+    }
+    function mapStoreName(a) {
+      let t = (a.textContent || '').replace(/^\s*📍\s*/, '').trim();
+      t = t.split('·')[0].trim();
+      t = t.replace(/^La Comer\s+(fish counter|bakery)$/i, 'La Comer');
+      return t || 'Map';
+    }
+    function makeEl(tag, cls, text) {
+      const n = document.createElement(tag);
+      if (cls) n.className = cls;
+      if (text != null) n.textContent = text;
+      return n;
+    }
+    // Per item: online store links (deduplicated per store). If an item has no online link, its map pins become the store rows.
+    items.forEach(it => {
+      const opts = [], seen = {};
+      it.links.forEach(a => {
+        const store = onlineStoreName(a);
+        if (seen[store]) {
+          // Same store twice (e.g. two Walmart products): keep both URLs for the copied order list.
+          seen[store].extra = (seen[store].extra || []).concat([a.getAttribute('href')]);
+          return;
+        }
+        const o = { store, kind: 'online', icon: '🛒', href: a.getAttribute('href'), orig: (a.textContent || '').trim(), src: a, btn: null };
+        seen[store] = o; opts.push(o);
+      });
+      if (!opts.length) {
+        it.mapLinks.forEach(a => {
+          const store = mapStoreName(a);
+          if (seen[store]) return;
+          const o = { store, kind: 'map', icon: '📍', href: a.getAttribute('href'), orig: (a.textContent || '').trim(), src: a, btn: null };
+          seen[store] = o; opts.push(o);
+        });
+      }
+      it.stores = opts;
+    });
+    function storeOption(it, store) { return it.stores.find(o => o.store === store) || null; }
+    function makeStoreLink(o, cls) {
+      const c = o.src.cloneNode(true);
+      c.className = 'pill ' + (o.kind === 'map' ? 'pill-store' : (o.src.classList.contains('pill-search') ? 'pill-search' : 'pill-product')) + (cls ? ' ' + cls : '');
+      c.textContent = o.icon + ' ' + o.store;
+      c.setAttribute('target', '_blank');
+      c.setAttribute('rel', 'noopener');
+      c.setAttribute('title', o.orig);
+      c.setAttribute('aria-label', (o.kind === 'map' ? 'Map, ' : '') + o.store + ': ' + o.orig.replace(/^\s*📍\s*/, ''));
+      return c;
+    }
+    // Replace the single generic Add to cart button with one row per supermarket.
+    items.forEach(it => {
+      const box = it.li.querySelector('.item-links');
+      if (it.cartBtn) it.cartBtn.remove();
+      const stack = makeEl('div', 'store-actions');
+      it.stores.forEach(o => {
+        const row = makeEl('div', 'store-action');
+        row.setAttribute('data-store', o.store);
+        row.appendChild(makeStoreLink(o));
+        const btn = makeEl('button', 'cart-btn store-add-btn', '+ Add to cart');
+        btn.type = 'button';
+        btn.setAttribute('data-id', it.id);
+        btn.setAttribute('data-store', o.store);
+        btn.setAttribute('aria-pressed', 'false');
+        btn.setAttribute('aria-label', 'Add ' + it.name + ' to cart for ' + o.store);
+        o.btn = btn;
+        row.appendChild(btn);
+        stack.appendChild(row);
+      });
+      box.appendChild(stack);
+    });
+
     const byId = {};
     items.forEach(it => { byId[it.id] = it; });
     const order = items.map(it => it.id);
@@ -836,9 +960,10 @@
       if (it.input.value !== value) it.input.value = value;
       if (value.trim() === it.def.trim()) delete qtyState[id]; else qtyState[id] = value;
       refreshEdited(it);
-      const d = document.querySelector('.cart-qty-input[data-id="' + id + '"]');
-      if (d && d !== document.activeElement && d.value !== value) d.value = value;
-      if (d) d.closest('.qty-row').classList.toggle('is-edited', value.trim() !== it.def.trim());
+      document.querySelectorAll('.cart-qty-input[data-id="' + id + '"]').forEach(d => {
+        if (d !== document.activeElement && d.value !== value) d.value = value;
+        d.closest('.qty-row').classList.toggle('is-edited', value.trim() !== it.def.trim());
+      });
       if (persist !== false) lsSet(QTY_KEY, qtyState);
     }
     // Step the primary number (and the upper end of a leading range) without corrupting the rest.
@@ -903,28 +1028,66 @@
     document.querySelectorAll('.qty-minus').forEach(b => b.addEventListener('click', () => stepItem(b.getAttribute('data-id'), -1)));
     document.querySelectorAll('.qty-plus').forEach(b => b.addEventListener('click', () => stepItem(b.getAttribute('data-id'), 1)));
 
-    /* ---------- Cart ---------- */
-    function inCart(id) { return cartState.indexOf(id) !== -1; }
+    /* ---------- Cart (entries are { id, store }) ---------- */
+    const STORE_ORDER = ['Walmart', 'Chedraui', 'Costco', 'Soriana', 'H-E-B', 'La Comer', 'Organic Select', 'Mercado Ollin'];
+    function storeRank(s) { const i = STORE_ORDER.indexOf(s); return i === -1 ? STORE_ORDER.length : i; }
+    function entryKey(id, store) { return id + '::' + store; }
+    // Accepts {id, store}, "id::store", or legacy plain "id" (mapped to the item's first store).
+    function normalizeCart(raw) {
+      const out = [], seen = {};
+      if (!Array.isArray(raw)) return out;
+      raw.forEach(entry => {
+        let id = null, store = null;
+        if (typeof entry === 'string') {
+          const k = entry.indexOf('::');
+          if (k !== -1) { id = entry.slice(0, k); store = entry.slice(k + 2); } else { id = entry; }
+        } else if (entry && typeof entry === 'object') {
+          id = entry.id; store = typeof entry.store === 'string' ? entry.store : null;
+        }
+        const it = byId[id];
+        if (!it || !it.stores.length) return;
+        if (!store || !storeOption(it, store)) store = it.stores[0].store;
+        const key = entryKey(id, store);
+        if (seen[key]) return;
+        seen[key] = true;
+        out.push({ id, store });
+      });
+      return out;
+    }
+    function sortCart() {
+      cartState.sort((a, b) => (storeRank(a.store) - storeRank(b.store)) || a.store.localeCompare(b.store) || (order.indexOf(a.id) - order.indexOf(b.id)));
+    }
+    cartState = normalizeCart(cartState);
+    sortCart();
+    function inCart(id, store) { return cartState.some(e => e.id === id && e.store === store); }
+    function itemInCart(id) { return cartState.some(e => e.id === id); }
     function refreshCartButtons() {
       items.forEach(it => {
-        const on = inCart(it.id);
-        it.cartBtn.classList.toggle('in-cart', on);
-        it.cartBtn.setAttribute('aria-pressed', on ? 'true' : 'false');
-        it.cartBtn.textContent = on ? '✓ In cart' : '🛒 Add to cart';
-        it.li.classList.toggle('in-cart', on);
+        it.stores.forEach(o => {
+          if (!o.btn) return;
+          const on = inCart(it.id, o.store);
+          o.btn.classList.toggle('in-cart', on);
+          o.btn.setAttribute('aria-pressed', on ? 'true' : 'false');
+          o.btn.textContent = on ? '✓ In cart' : '+ Add to cart';
+          o.btn.setAttribute('aria-label', (on ? 'Remove ' + it.name + ' from cart for ' : 'Add ' + it.name + ' to cart for ') + o.store);
+        });
+        it.li.classList.toggle('in-cart', itemInCart(it.id));
       });
       document.getElementById('cartCount').textContent = String(cartState.length);
       document.getElementById('drawerCount').textContent = String(cartState.length);
     }
-    function toggleCart(id) {
-      if (!byId[id]) return;
-      if (inCart(id)) cartState = cartState.filter(x => x !== id);
-      else { cartState.push(id); cartState.sort((a, b) => order.indexOf(a) - order.indexOf(b)); }
+    function toggleCart(id, store) {
+      const it = byId[id];
+      if (!it) return;
+      if (!store || !storeOption(it, store)) store = it.stores.length ? it.stores[0].store : null;
+      if (!store) return;
+      if (inCart(id, store)) cartState = cartState.filter(e => !(e.id === id && e.store === store));
+      else { cartState.push({ id, store }); sortCart(); }
       lsSet(CART_KEY, cartState);
       refreshCartButtons();
       if (drawerIsOpen()) renderDrawer();
     }
-    items.forEach(it => it.cartBtn.addEventListener('click', () => toggleCart(it.id)));
+    items.forEach(it => it.stores.forEach(o => { if (o.btn) o.btn.addEventListener('click', () => toggleCart(it.id, o.store)); }));
 
     const drawer = document.getElementById('cartDrawer');
     const overlay = document.getElementById('drawerOverlay');
@@ -955,100 +1118,77 @@
       if (text != null) n.textContent = text;
       return n;
     }
-    /* Store links for the Cart drawer: label = icon + supermarket name only, one pill per store. */
-    const STORE_BY_HOST = [
-      [/walmart\.com\.mx$/, 'Walmart'],
-      [/chedraui\.com\.mx$/, 'Chedraui'],
-      [/costco\.com\.mx$/, 'Costco'],
-      [/soriana\.com$/, 'Soriana'],
-      [/heb\.com\.mx$/, 'H-E-B'],
-      [/lacomer\.com\.mx$/, 'La Comer']
-    ];
-    function onlineStoreName(a) {
-      let host = '';
-      try { host = new URL(a.getAttribute('href'), location.href).hostname.replace(/^www\./, ''); } catch (e) {}
-      for (const [re, name] of STORE_BY_HOST) if (re.test(host)) return name;
-      const t = a.textContent || '';
-      const m = /\(([^)]+)\)\s*$/.exec(t);
-      return m ? m[1].trim() : (host || 'Store');
-    }
-    function mapStoreName(a) {
-      let t = (a.textContent || '').replace(/^\s*📍\s*/, '').trim();
-      t = t.split('·')[0].trim();
-      t = t.replace(/^La Comer\s+(fish counter|bakery)$/i, 'La Comer');
-      return t || 'Map';
-    }
-    function drawerStoreLinks(it) {
-      const online = [], maps = [], seenOnline = {}, seenMap = {};
-      it.links.forEach(a => {
-        const store = onlineStoreName(a);
-        if (seenOnline[store]) return; // same store twice (e.g. two Walmart products): keep one
-        seenOnline[store] = true;
-        const c = a.cloneNode(true);
-        c.textContent = '🛒 ' + store;
-        c.setAttribute('aria-label', store + ': ' + (a.textContent || '').trim());
-        c.setAttribute('title', (a.textContent || '').trim());
-        online.push(c);
+    function cartGroups() {
+      const groups = [], idx = {};
+      cartState.forEach(en => {
+        if (!byId[en.id]) return;
+        if (!(en.store in idx)) { idx[en.store] = groups.length; groups.push({ store: en.store, entries: [] }); }
+        groups[idx[en.store]].entries.push(en);
       });
-      it.mapLinks.forEach(a => {
-        const store = mapStoreName(a);
-        if (seenMap[store]) return;
-        seenMap[store] = true;
-        const c = a.cloneNode(true);
-        c.textContent = '📍 ' + store;
-        c.setAttribute('aria-label', 'Map: ' + (a.textContent || '').replace(/^\s*📍\s*/, '').trim());
-        maps.push(c);
-      });
-      return { online, maps };
+      return groups;
     }
-
     function renderDrawer() {
       const list = document.getElementById('cartList');
       list.textContent = '';
-      const ids = cartState.filter(id => byId[id]);
-      document.getElementById('cartEmpty').style.display = ids.length ? 'none' : 'block';
-      ids.forEach(id => {
-        const it = byId[id];
-        const li = el('li', 'cart-item');
-        const head = el('div', 'cart-item-head');
-        const nm = el('div', 'cart-item-name');
-        if (it.category) nm.appendChild(el('span', 'cart-item-cat', it.category));
-        nm.appendChild(document.createTextNode(it.name));
-        head.appendChild(nm);
-        const rm = el('button', 'remove-btn', 'Remove');
-        rm.type = 'button';
-        rm.setAttribute('aria-label', 'Remove ' + it.name + ' from cart');
-        rm.addEventListener('click', () => toggleCart(id));
-        head.appendChild(rm);
-        li.appendChild(head);
+      const groups = cartGroups();
+      const total = groups.reduce((n, g) => n + g.entries.length, 0);
+      document.getElementById('cartEmpty').style.display = total ? 'none' : 'block';
+      groups.forEach(g => {
+        const wrap = el('li', 'cart-store-group');
+        wrap.setAttribute('data-store', g.store);
+        const isMap = g.entries.every(en => { const o = storeOption(byId[en.id], en.store); return o && o.kind === 'map'; });
+        const head = el('div', 'cart-store-head');
+        head.appendChild(document.createTextNode((isMap ? '📍 ' : '🛒 ') + g.store));
+        head.appendChild(el('span', 'cart-store-count', '(' + g.entries.length + ')'));
+        wrap.appendChild(head);
+        const ul = el('ul', 'cart-list');
+        g.entries.forEach(en => {
+          const id = en.id;
+          const it = byId[id];
+          const li = el('li', 'cart-item');
+          li.setAttribute('data-id', id);
+          li.setAttribute('data-store', en.store);
+          const hd = el('div', 'cart-item-head');
+          const nm = el('div', 'cart-item-name');
+          if (it.category) nm.appendChild(el('span', 'cart-item-cat', it.category));
+          nm.appendChild(document.createTextNode(it.name));
+          hd.appendChild(nm);
+          const rm = el('button', 'remove-btn', 'Remove');
+          rm.type = 'button';
+          rm.setAttribute('aria-label', 'Remove ' + it.name + ' (' + en.store + ') from cart');
+          rm.addEventListener('click', () => toggleCart(id, en.store));
+          hd.appendChild(rm);
+          li.appendChild(hd);
 
-        const row = el('div', 'qty-row');
-        if (it.input.value.trim() !== it.def.trim()) row.classList.add('is-edited');
-        const minus = el('button', 'step-btn', '−'); minus.type = 'button';
-        minus.setAttribute('aria-label', 'Decrease quantity of ' + it.name);
-        minus.addEventListener('click', () => stepItem(id, -1));
-        const inp = el('input', 'qty-input cart-qty-input');
-        inp.type = 'text';
-        inp.value = it.input.value;
-        inp.setAttribute('data-id', id);
-        inp.setAttribute('aria-label', 'Quantity of ' + it.name);
-        inp.setAttribute('autocomplete', 'off');
-        inp.addEventListener('input', () => setQty(id, inp.value));
-        const plus = el('button', 'step-btn', '+'); plus.type = 'button';
-        plus.setAttribute('aria-label', 'Increase quantity of ' + it.name);
-        plus.addEventListener('click', () => stepItem(id, 1));
-        row.appendChild(minus); row.appendChild(inp); row.appendChild(plus);
-        row.appendChild(el('span', 'edited-badge', 'edited'));
-        li.appendChild(row);
+          const row = el('div', 'qty-row');
+          if (it.input.value.trim() !== it.def.trim()) row.classList.add('is-edited');
+          const minus = el('button', 'step-btn', '−'); minus.type = 'button';
+          minus.setAttribute('aria-label', 'Decrease quantity of ' + it.name);
+          minus.addEventListener('click', () => stepItem(id, -1));
+          const inp = el('input', 'qty-input cart-qty-input');
+          inp.type = 'text';
+          inp.value = it.input.value;
+          inp.setAttribute('data-id', id);
+          inp.setAttribute('aria-label', 'Quantity of ' + it.name);
+          inp.setAttribute('autocomplete', 'off');
+          inp.addEventListener('input', () => setQty(id, inp.value));
+          const plus = el('button', 'step-btn', '+'); plus.type = 'button';
+          plus.setAttribute('aria-label', 'Increase quantity of ' + it.name);
+          plus.addEventListener('click', () => stepItem(id, 1));
+          row.appendChild(minus); row.appendChild(inp); row.appendChild(plus);
+          row.appendChild(el('span', 'edited-badge', 'edited'));
+          li.appendChild(row);
 
-        const storeLinks = drawerStoreLinks(it);
-        if (storeLinks.online.length || storeLinks.maps.length) {
-          const links = el('div', 'item-links store-links');
-          links.appendChild(el('span', 'store-links-label', 'Buy at'));
-          storeLinks.online.concat(storeLinks.maps).forEach(x => links.appendChild(x));
-          li.appendChild(links);
-        }
-        list.appendChild(li);
+          const o = storeOption(it, en.store);
+          if (o) {
+            const links = el('div', 'item-links store-links');
+            links.appendChild(makeStoreLink(o, 'store-entry-link'));
+            li.appendChild(links);
+          }
+          ul.appendChild(li);
+        });
+        wrap.appendChild(ul);
+        list.appendChild(wrap);
       });
     }
 
@@ -1081,13 +1221,21 @@
       });
     }
     function orderText() {
-      const ids = cartState.filter(id => byId[id]);
-      const lines = ['Puerto Vallarta grocery order (' + ids.length + ' item' + (ids.length === 1 ? '' : 's') + ')'];
-      let cat = null;
-      ids.forEach(id => {
-        const it = byId[id];
-        if (it.category !== cat) { cat = it.category; lines.push(''); lines.push(cat + ':'); }
-        lines.push('- ' + it.name + ': ' + it.input.value.trim());
+      const groups = cartGroups();
+      const total = groups.reduce((n, g) => n + g.entries.length, 0);
+      const lines = ['Puerto Vallarta grocery order (' + total + ' item' + (total === 1 ? '' : 's') + ')'];
+      groups.forEach(g => {
+        lines.push('');
+        lines.push('== ' + g.store + ' (' + g.entries.length + ') ==');
+        g.entries.forEach(en => {
+          const it = byId[en.id];
+          lines.push('- ' + it.name + ': ' + it.input.value.trim());
+          const o = storeOption(it, en.store);
+          if (o) {
+            lines.push('  ' + o.href);
+            (o.extra || []).forEach(u => lines.push('  ' + u));
+          }
+        });
       });
       return lines.join('\n');
     }
@@ -1113,7 +1261,7 @@
     function shareUrl() {
       const q = {};
       order.forEach(id => { if (Object.prototype.hasOwnProperty.call(qtyState, id)) q[id] = qtyState[id]; });
-      const payload = { v: 1, q: q, c: cartState.filter(id => byId[id]) };
+      const payload = { v: 2, q: q, c: cartState.filter(en => byId[en.id]).map(en => ({ id: en.id, store: en.store })) };
       return location.origin + location.pathname + '#s=' + b64urlEncode(JSON.stringify(payload));
     }
     document.getElementById('shareLinkBtn').addEventListener('click', () => {
@@ -1137,8 +1285,8 @@
           setQty(it.id, v, false);
         });
         lsSet(QTY_KEY, qtyState);
-        cartState = Array.isArray(data.c) ? data.c.filter(id => byId[id]) : [];
-        cartState = order.filter(id => cartState.indexOf(id) !== -1);
+        cartState = normalizeCart(Array.isArray(data.c) ? data.c : []);
+        sortCart();
         lsSet(CART_KEY, cartState);
         const nEdited = Object.keys(qtyState).length;
         const note = document.getElementById('sharedNote');
@@ -1187,8 +1335,9 @@
 
     window.addEventListener('hashchange', () => { if (applySharedHash()) { refreshCartButtons(); if (drawerIsOpen()) renderDrawer(); } });
     applySharedHash();
-    // Drop stale ids that no longer exist
-    cartState = order.filter(id => cartState.indexOf(id) !== -1);
+    // Drop stale entries that no longer exist
+    cartState = normalizeCart(cartState);
+    sortCart();
     refreshCartButtons();
     updateProgress();
   </script>
